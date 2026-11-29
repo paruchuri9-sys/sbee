@@ -21,17 +21,46 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
 .mic{background:#dddbff;color:#5f4bb0;border:8px solid #efedff;border-radius:100%;width:92px;height:92px;font-size:35px;margin:18px 0}.mic.listening{background:#ffcad7;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}.entry{max-width:550px;margin:13px auto;text-align:left}.entry input{font-size:19px;letter-spacing:2px;text-align:center;margin-top:8px}.feedback{border-radius:16px;padding:16px;background:#eff8f0;text-align:left;margin-top:15px}.feedback.bad{background:#fff0ee}.hidden{display:none!important}
 .patterns{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pattern{background:#fff;border:1px solid #eae7fa;border-radius:17px;padding:21px;text-align:left;min-height:165px}.pattern span{font-size:30px}.pattern b{display:block;margin:12px 0 6px}.pattern small{color:#77718d}.lesson{margin-top:20px;background:#eaf0ff;border-radius:20px;padding:24px}.bars{display:flex;align-items:flex-end;gap:10px;height:155px;margin-top:16px}.bar-wrap{flex:1;text-align:center;font-size:12px;color:#8a81a3}.bar{background:linear-gradient(#aca0f4,#9cd3fb);border-radius:9px 9px 0 0;min-height:3px}.row{border-bottom:1px solid #eeeafb;padding:12px 0;display:flex;justify-content:space-between;gap:12px}.status{color:#746bae;font-size:14px}.space{margin-top:18px}.privacy{background:#f0f5ff;padding:14px;border-radius:12px;font-size:13px}footer{padding:35px 0;color:#9b92b1;font-size:12px}
 @media(max-width:750px){.shell{display:block}.sidebar{padding:14px;gap:12px}.sidebar .note{display:none}nav{display:flex;overflow-x:auto}nav button{min-width:max-content}main{padding:18px}.hero{padding:24px}.bee{font-size:60px}.stats,.cards,.patterns{grid-template-columns:1fr}.practice{padding:17px}.top{display:none}}
+
+/* Word Explorer: playful enough for grades 5–6, readable on iPad. */
+.explorer-header{background:linear-gradient(120deg,#e3f3ff,#f0e6ff);border-radius:24px;padding:25px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.explorer-header .flower{font-size:65px}
+.explorer-picker{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.explorer-picker label{font-size:15px}
+.explorer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:15px 0}
+.explorer-word{background:white;border:2px solid #e4ddf9;border-radius:20px;text-align:left;min-height:95px;padding:15px;color:#373058;overflow-wrap:anywhere;transition:transform .15s,border-color .15s}
+.explorer-word:focus-visible,.explorer-word:hover{outline:3px solid #b0a4ec;border-color:#8874d9}
+.explorer-word-title{display:block;font-size:21px;font-weight:900}
+.explorer-word small{display:block;color:#82779f;margin-top:5px}
+.explorer-badge{display:inline-block;color:#5a47b0;font-size:11px;margin-top:8px;padding:4px 8px;border-radius:12px;background:#ebe4ff}
+.explorer-card{background:white;border:2px solid #d9c9fb;border-radius:25px;padding:24px;margin:18px 0;box-shadow:0 9px 30px #8b7bd01f}
+.explorer-card-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.explorer-card h2{font-size:clamp(29px,5vw,40px);overflow-wrap:anywhere;color:#5142a0}
+.explorer-eyebrow{font-size:12px;letter-spacing:1.5px;color:#8b72ce;font-weight:900}
+.explorer-actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.explorer-def{font-size:18px;background:#eef7ff;border-radius:16px;padding:15px}
+.explorer-meta{color:#756c96}
+.explorer-chunks{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.explorer-chunk{font-size:clamp(19px,4vw,27px);padding:12px 15px;font-weight:900;border-radius:14px}
+.shade0{background:#e4edff;color:#3858a4}.shade1{background:#f0e5ff;color:#7145b3}.shade2{background:#def6ee;color:#357867}
+.explorer-roots{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.explorer-root{padding:14px;background:#f5f1ff;border-radius:16px}
+.explorer-root strong{display:block;color:#694dba;font-size:19px}.explorer-root span{display:block;margin-top:5px}
+.explorer-tip{background:#fff2cf;padding:14px;border-radius:15px}
+.explorer-source{display:inline-block;margin-top:12px;color:#5944aa;font-weight:800}
+@media(max-width:650px){.explorer-picker{grid-template-columns:1fr}.explorer-header{padding:17px}.explorer-header .flower{font-size:45px}.explorer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.explorer-word{padding:11px;min-height:90px}.explorer-word-title{font-size:17px}.explorer-card{padding:16px}}
+
 </style>
 </head>
 <body>
 <div class="shell"><aside class="sidebar"><div class="brand">🐝 Bee<span>Bloom</span><small>LITTLE WINGS, BIG WORDS</small></div><nav>
-<button class="nav active" data-page="home">🏡 Bee Home</button><button class="nav" data-page="practice">🎙️ Spell Aloud</button><button class="nav" data-page="patterns">🧩 Pattern Garden</button><button class="nav" data-page="progress">📈 My Progress</button><button class="nav" data-page="library">📚 Word Library</button></nav>
+<button class="nav active" data-page="home">🏡 Bee Home</button><button class="nav" data-page="practice">🎙️ Spell Aloud</button><button class="nav" data-page="patterns">🧩 Pattern Garden</button><button class="nav" data-page="progress">📈 My Progress</button><button class="nav" data-page="library">📚 Word Library</button><button class="nav" data-page="explorer">🔍 Word Explorer</button></nav>
 <div class="note"><b>🌼</b>Every word is a new adventure!<small>🔒 Saved on this device</small></div></aside>
 <main><div class="top"><span>YOUR HAPPY LEARNING SPACE ✨</span><span id="date"></span></div><div id="bootStatus" role="status" style="font-size:12px;color:#7654ba;margin-bottom:8px">Loading spelling coach… If this message stays here, refresh the page.</div>
 <section class="page active" id="home"><div class="hero"><div><div class="tag">🌸 GROW YOUR SPELLING SUPERPOWERS</div><h1>Hey, spelling star! ✨</h1><p>Listen, spell aloud, discover secret word patterns, and become a confident bee champion!</p><button class="primary" data-go="practice">🎙️ Start spelling →</button></div><div class="bee">🐝🌸</div></div>
 <div class="stats"><div class="stat"><strong id="homeWords">0</strong><small>Words in my garden</small></div><div class="stat"><strong id="homeMinutes">0 min</strong><small>Active practice today</small></div><div class="stat"><strong id="homeAccuracy">0%</strong><small>Confirmed accuracy</small></div></div>
 <h2>Choose your adventure 💜</h2><div class="cards"><button class="card" data-go="practice"><span class="emoji">🎧</span><b>Spell Aloud</b><p>Hear a word, ask for clues, and spell it with your voice.</p></button><button class="card" data-go="patterns"><span class="emoji">🧩</span><b>Pattern Garden</b><p>Unlock spelling patterns that help with unseen words.</p></button><button class="card" data-go="progress"><span class="emoji">🏆</span><b>My Progress</b><p>Celebrate what you have learned and keep growing.</p></button></div>
-<div class="panel">🐝 Have a study list? <button class="secondary" data-go="library">Import private word list →</button></div></section>
+<div class="panel" style="background:#f5f0ff"><b>🔍 Word Detective!</b><p>Pick a PDF page, tap a word, hear it, and discover secret root clues.</p><button class="primary" data-go="explorer">Explore words →</button></div><div class="panel">🐝 Have a study list? <button class="secondary" data-go="library">Import private word list →</button></div></section>
 <section class="page" id="practice"><div class="head"><div><div class="tag">🎤 VOICE-FIRST PRACTICE</div><h1>Spell Aloud</h1><p>Hear the word. Ask for clues. Spell with confidence.</p></div><span class="flower">🐝</span></div>
 <div class="control-row"><label>Practice set · advanced words only<select id="set"><option value="mixed">Hard words + hard unseen</option><option value="listed">Hardest words from my list</option><option value="unseen">Hard unseen challenge</option><option value="review">Review misses</option></select></label><label>Challenge level<select id="difficulty"><option value="all">All advanced</option><option value="hard">Hard</option><option value="very-hard">Very hard</option></select></label><label>Round size<select id="roundSize"><option>5</option><option selected>10</option><option>20</option></select></label><button class="secondary" id="newRound">🔄 New round</button></div><div class="control-row" aria-label="Voice settings"><label>🐝 Coach voice<select id="voiceSelect" aria-label="Choose coach voice"><option value="">Recommended U.S. voice</option></select></label><label>Speaking speed<select id="voiceSpeed" aria-label="Speaking speed"><option value="0.7">Slow and clear</option><option value="0.83" selected>Gentle</option><option value="1">Normal</option></select></label><button class="secondary" id="previewVoice">🔊 Preview voice</button><label style="align-self:center;min-width:auto"><input id="showAllVoices" type="checkbox" style="width:auto;accent-color:#7965d7"> Show all U.S. voices (including fun effects)</label><small class="muted" id="voiceStatus" style="flex-basis:100%">Checking voices on this device…</small></div>
 <p class="muted" style="font-size:13px">Advanced-only practice. Hard and very hard are approximate bands based on official list order or a small curated sample, not certified Scripps difficulty levels. Unnumbered imports are not individually rated.</p><div class="panel practice"><div class="pills"><span class="pill" id="counter">Word 0 of 0</span><span class="pill" id="timer">⏱ 00:00 active</span></div><div class="speaker">🎧</div><h2 id="prompt">Ready to buzz?</h2><p class="muted" id="promptInfo">Start a round to hear your first word.</p>
@@ -49,5 +78,21 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
 <div class="panel"><h2>Bring your word list</h2><p>Import CSV with columns <b>word,definition,sentence</b>, or TXT with one word per line. Export the official PDF to CSV/TXT privately if needed.</p>
 <input type="file" id="import" accept=".csv,.txt,text/csv,text/plain"><p id="importNote" class="status">No personal list loaded yet. Demo words are ready.</p><div class="privacy">🔒 The original Scripps PDF is copyrighted and explicitly says not to post it to the web. Do not commit it, or its extracted definitions, to this public repository.</div></div>
 <div class="panel space"><h2>Imported words <span id="wordCount"></span></h2><input type="text" id="search" placeholder="Search the imported words…"><div id="preview"></div></div></section>
+<section class="page" id="explorer">
+<div class="explorer-header"><div><div class="tag">🔍 THE WORD DETECTIVE CLUB</div><h1>Explore Word Secrets!</h1><p>Pick a page, tap any word to hear it, and discover clues hiding inside. 🕵️‍♀️</p></div><span class="flower" aria-hidden="true">📚✨</span></div>
+<div class="explorer-picker">
+<label>📖 Choose a PDF page or word set<select id="explorerPage" aria-label="Choose a source page"></select></label>
+<label>🔎 Find a word anywhere<input type="text" id="explorerSearch" autocomplete="off" placeholder="Type a word or its list number"></label>
+</div>
+<p class="muted" id="explorerCount" role="status"></p><p class="muted" id="explorerSearchHint"></p>
+<div class="explorer-grid" id="explorerGrid"></div>
+<article id="explorerCard" class="explorer-card" hidden aria-label="Word detective card">
+ <div class="explorer-card-head"><h2 id="explorerWord"></h2><button class="secondary" id="explorerClose" aria-label="Close word card">✕ Close</button></div>
+ <div id="explorerDetail"></div>
+ <button id="explorerRepeat" class="secondary">🔁 Say it again</button>
+</article>
+<p class="privacy">🔒 Your imported word list and its PDF page numbers stay on this device. Sample words appear if no list is imported. Reimport your PDF to add page numbers to an older import. Root notes are provided only where reviewed. Browser speech is a pronunciation aid and may not pronounce every unusual word correctly.</p>
+<p id="explorerStatus" class="muted" role="status"></p>
+</section>
 <footer>Made with 💜, little wings, and curiosity. BeeBloom v1 | Prototype</footer></main></div>
-<script src="app.js?v=advanced-patterns-20261122" defer></script><script type="module" src="pdf-import.js?v=2"></script></body></html>
+<script src="app.js?v=word-explorer-20261129" defer></script><script src="word-guide.js?v=1" defer></script><script src="word-explorer.js?v=1" defer></script><script type="module" src="pdf-import.js?v=3"></script></body></html>
