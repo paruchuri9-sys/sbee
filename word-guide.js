@@ -1,0 +1,19 @@
+// Reviewed etymology notes for selected sample words.
+// Provenance: Online Etymology Dictionary (etymonline.com), cross-checked
+// for chrysanthemum against Smithsonian Libraries / Oxford Learner's.
+// These entries are NOT copied from the copyrighted Scripps PDF.
+// "chunks" are memory aids, not phonetic transcriptions.
+window.BEE_WORD_GUIDE={
+ "chrysanthemum":{chunks:["chrys","anthemum"],roots:[["chrys-","gold"],["anthem-","flower"]],origin:"From Greek words for “gold” and “flower.”",tip:"The flower's name is literally a golden flower.",source:"https://www.etymonline.com/word/chrysanthemum"},
+ "idiosyncrasy":{chunks:["idio","syn","crasy"],roots:[["idio-","one's own"],["syn-","together"],["-crasy","mixture"]],origin:"From Greek elements meaning one's own + together + mixture.",tip:"Think: a person's own unique mix of habits.",source:"https://www.etymonline.com/word/idiosyncrasy"},
+ "juxtaposition":{chunks:["juxta","position"],roots:[["juxta","beside or near"],["position","placement"]],origin:"Through French, combining Latin juxta (“beside”) and position.",tip:"Two things placed beside each other for comparison.",source:"https://www.etymonline.com/word/juxtaposition"},
+ "photosynthesis":{chunks:["photo","synthesis"],roots:[["photo-","light"],["synthesis","putting together"]],origin:"Modern scientific term formed from Greek-derived elements meaning light and putting together.",tip:"Plants use light to put together food.",source:"https://www.etymonline.com/word/photosynthesis"},
+ "metamorphosis":{chunks:["meta","morph","osis"],roots:[["meta-","change"],["morph-","shape or form"]],origin:"From Greek metamorphōsis, a transformation in form.",tip:"Morph helps you remember the surprising ph.",source:"https://www.etymonline.com/word/metamorphosis"},
+ "entrepreneur":{chunks:["entre","preneur"],roots:[["entreprendre","to undertake"]],origin:"Borrowed from French entrepreneur, someone who undertakes an enterprise.",tip:"Remember entre- and -preneur as two study chunks.",source:"https://www.etymonline.com/word/entrepreneur"},
+ "philanthropy":{chunks:["phil","anthrop","y"],roots:[["phil-","love"],["anthrop-","human being"]],origin:"From Greek roots meaning love of humanity.",tip:"The same anthrop- appears in anthropology.",source:"https://www.etymonline.com/word/philanthropy"},
+ "bureaucracy":{chunks:["bureau","cracy"],roots:[["bureau","office or desk"],["-cracy","rule or government"]],origin:"Formed from French bureau and a Greek-derived term for rule.",tip:"Think of government by offices.",source:"https://www.etymonline.com/word/bureaucracy"},
+ "equilibrium":{chunks:["equi","librium"],roots:[["aequus","equal"],["libra","balance or scales"]],origin:"From Latin for equal balance.",tip:"EQUI means equal, and LIBRI points to balance.",source:"https://www.etymonline.com/word/equilibrium"},
+ "conscientious":{chunks:["con","scien","tious"],roots:[["con-","with or together"],["scire","to know"]],origin:"Related to conscience and Latin words connected with knowing.",tip:"Connect conscience → conscientious; study the -tious ending.",source:"https://www.etymonline.com/word/conscientious"},
+ "extraordinary":{chunks:["extra","ordinary"],roots:[["extra-","outside or beyond"],["ordinary","usual"]],origin:"Built from extra- + ordinary: beyond the usual.",tip:"Keep the full ordinary after extra.",source:"https://www.etymonline.com/word/extraordinary"},
+ "inconspicuous":{chunks:["in","conspicuous"],roots:[["in-","not"],["conspicuous","easy to notice"]],origin:"Built from the negative prefix in- and conspicuous.",tip:"In- reverses the meaning.",source:"https://www.etymonline.com/word/inconspicuous"}
+};
