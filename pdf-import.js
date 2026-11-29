@@ -21,7 +21,7 @@ if(input){
      current.attempts=Array.isArray(current.attempts)?current.attempts:[];
      current.time=current.time||{};
      localStorage.setItem(key,JSON.stringify(current));
-     help.textContent="Imported "+count+" words. Refreshing your garden…";
+     help.textContent="Imported "+count+" words with their PDF page numbers. Refreshing your garden…";
      location.reload();
    }catch(err){help.textContent="PDF import failed: "+err.message+". You can use CSV instead."}
    finally{input.value=""}
@@ -29,7 +29,8 @@ if(input){
 }
 function parsePositionedItems(pages){
  const found=[],parts=["geographical entry","plural noun","adjective","adverb","preposition","interjection","noun","verb"];
- for(const page of pages){
+ for(let pageIndex=0;pageIndex<pages.length;pageIndex++){
+   const page=pages[pageIndex];
    const h=page.height||792;
    const items=page.items.filter(t=>t.str&&Number.isFinite(t.x)&&Number.isFinite(t.y))
      .map(t=>({...t,str:t.str.trim()})).filter(t=>t.str&&t.y>65&&t.y<h-65);
@@ -50,7 +51,7 @@ function parsePositionedItems(pages){
      const pos=row.filter(t=>t.x>=158&&t.x<260).map(t=>t.str).join(" ").toLowerCase();
      const definition=row.filter(t=>t.x>=260).map(t=>t.str).join(" ").replace(/\s+/g," ").trim();
      if(number>=1&&number<=450&&phrase&&/^[\p{L}\p{M}\s'’\-]+$/u.test(phrase))
-       found.push({number,word:phrase,alternates,partOfSpeech:parts.find(p=>pos.includes(p))||"",definition,sentence:"",source:"listed"});
+       found.push({number,word:phrase,alternates,page:pageIndex+1,partOfSpeech:parts.find(p=>pos.includes(p))||"",definition,sentence:"",source:"listed"});
    }
  }
  const unique=new Map();for(const item of found)if(!unique.has(item.number))unique.set(item.number,item);
