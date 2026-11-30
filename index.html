@@ -75,8 +75,8 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
 <div class="panel"><h2>Active practice, last 7 days</h2><div class="bars" id="bars"></div></div><div class="panel space"><h2>Recent attempts</h2><div id="history"></div></div>
 <div class="panel space"><h2>Backup your progress</h2><p class="muted">Export before changing devices or clearing your browser.</p><button class="secondary" id="export">⬇ Export JSON</button> <label class="secondary" style="display:inline-block">⬆ Restore JSON<input type="file" id="restore" accept=".json" hidden></label></div></section>
 <section class="page" id="library"><div class="head"><div><div class="tag">📚 A PRIVATE WORD GARDEN</div><h1>Word Library</h1><p>Import words privately. None are added to this GitHub repository.</p></div><span class="flower">🌼</span></div>
-<div class="panel"><h2>Bring your word list</h2><p>Import CSV with columns <b>word,definition,sentence</b>, or TXT with one word per line. Export the official PDF to CSV/TXT privately if needed.</p>
-<input type="file" id="import" accept=".csv,.txt,text/csv,text/plain"><p id="importNote" class="status">No personal list loaded yet. Demo words are ready.</p><div class="privacy">🔒 The original Scripps PDF is copyrighted and explicitly says not to post it to the web. Do not commit it, or its extracted definitions, to this public repository.</div></div>
+<div class="panel"><h2>Bring your word list</h2><p>Import the private 450-word JSON file to load the complete list with exact PDF pages and definitions. PDF, CSV and TXT imports also remain available. The list is stored only in this browser.</p>
+<input type="file" id="import" accept=".pdf,.csv,.txt,.json,application/json,text/csv,text/plain"><p id="importNote" class="status">No personal list loaded yet. Demo words are ready.</p><div class="privacy">🔒 The original Scripps PDF is copyrighted and explicitly says not to post it to the web. Do not commit it, or its extracted definitions, to this public repository.</div></div>
 <div class="panel space"><h2>Imported words <span id="wordCount"></span></h2><input type="text" id="search" placeholder="Search the imported words…"><div id="preview"></div></div></section>
 <section class="page" id="explorer">
 <div class="explorer-header"><div><div class="tag">🔍 THE WORD DETECTIVE CLUB</div><h1>Explore Word Secrets!</h1><p>Pick a page, tap any word to hear it, and discover clues hiding inside. 🕵️‍♀️</p></div><span class="flower" aria-hidden="true">📚✨</span></div>
@@ -91,8 +91,8 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
  <div id="explorerDetail"></div>
  <button id="explorerRepeat" class="secondary">🔁 Say it again</button>
 </article>
-<p class="privacy">🔒 Your imported word list and its PDF page numbers stay on this device. Sample words appear if no list is imported. Reimport your PDF to add page numbers to an older import. Root notes are provided only where reviewed. Browser speech is a pronunciation aid and may not pronounce every unusual word correctly.</p>
+<p class="privacy">🔒 Your imported word list and its PDF page numbers stay on this device. Sample words appear if no list is imported. Import the private 450-word JSON or reimport your PDF to add exact page numbers. Root notes are provided only where reviewed. Browser speech is a pronunciation aid and may not pronounce every unusual word correctly.</p>
 <p id="explorerStatus" class="muted" role="status"></p>
 </section>
 <footer>Made with 💜, little wings, and curiosity. BeeBloom v1 | Prototype</footer></main></div>
-<script src="app.js?v=word-explorer-20261129" defer></script><script src="word-guide.js?v=1" defer></script><script src="word-explorer.js?v=1" defer></script><script type="module" src="pdf-import.js?v=3"></script></body></html>
+<script src="app.js?v=private-list-20261129b" defer></script><script src="word-guide.js?v=1" defer></script><script src="word-explorer.js?v=1" defer></script><script type="module" src="pdf-import.js?v=3"></script></body></html>
