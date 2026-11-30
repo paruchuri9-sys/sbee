@@ -3,12 +3,18 @@
 const $=id=>document.getElementById(id), guide=window.BEE_WORD_GUIDE||{};
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 let selected=null;
-function sourceWords(){return store.words&&store.words.length?store.words:[...demo,...unseen].map((w,i)=>({...w,number:i+1,page:0,source:"demo"}))}
+function sourceWords(){
+ const words=store.words&&store.words.length?store.words:[...demo,...unseen].map((w,i)=>({...w,number:i+1,page:0,source:"demo"}));
+ if(store.activeList==="six"&&window.BEE_SECOND_LIST){
+  return words.map(w=>({...w,page:window.BEE_SECOND_LIST.pageFor(w.number),beeLevel:window.BEE_SECOND_LIST.levelFor(w.number)}));
+ }
+ return words;
+}
 function pageGroups(words){
  const by=new Map(),pdf=words.some(w=>Number.isInteger(w.page)&&w.page>0);
  for(let i=0;i<words.length;i++){
   const w=words[i],page=pdf&&w.page>0?"pdf:"+w.page:"set:"+Math.floor(i/20);
-  if(!by.has(page))by.set(page,{id:page,label:page.startsWith("pdf:")?"📖 PDF page "+w.page:"🌼 Word set "+(Math.floor(i/20)+1)+" (not PDF page)",words:[]});
+  if(!by.has(page))by.set(page,{id:page,label:page.startsWith("pdf:")?(w.beeLevel?"🐝 "+w.beeLevel+" · ":"📘 Detailed list · ")+"Page "+w.page:"🌼 Word set "+(Math.floor(i/20)+1)+" (not PDF page)",words:[]});
   by.get(page).words.push(w);
  }
  return [...by.values()].sort((a,b)=>a.id.startsWith("pdf:")&&b.id.startsWith("pdf:")?Number(a.id.slice(4))-Number(b.id.slice(4)):0);
@@ -22,7 +28,7 @@ function detail(w){
  const controls=node("div","explorer-actions");
  const hear=node("button","primary","🔊 Hear it"),slow=node("button","secondary","🐢 Hear slowly");
  hear.onclick=()=>voice(w.word);slow.onclick=()=>voice(w.word,.72);controls.append(hear,slow);d.append(controls);
- const location=node("p","muted",w.page>0?"📖 From PDF page "+w.page+(w.number?" • Word #"+w.number:""):"🌼 From a word set"+(w.number?" • #"+w.number:""));
+ const location=node("p","muted",w.page>0?"📖 "+(w.beeLevel?w.beeLevel+" · ":"")+"PDF page "+w.page+(w.number?" • Word #"+w.number:""):"🌼 From a word set"+(w.number?" • #"+w.number:""));
  d.append(location);
  if(w.partOfSpeech)d.append(node("p","explorer-meta","Part of speech: "+w.partOfSpeech));
  if(w.definition)d.append(node("p","explorer-def","💡 "+w.definition));
@@ -56,12 +62,12 @@ function draw(){
  if(groups.some(g=>g.id===prev))selector.value=prev;
  const chosen=selector.value;
  const hits=query?list.filter(w=>norm(w.word).includes(query)||String(w.number||"")===query):groups.find(g=>g.id===chosen)?.words||[];
- $("explorerCount").textContent=(store.words.length?"Imported study list":"Sample challenge words")+" • "+list.length+" total • "+hits.length+" shown";
+ $("explorerCount").textContent=(store.words.length?"Built-in study list":"Sample challenge words")+" • "+list.length+" total • "+hits.length+" shown";
  $("explorerPage").disabled=!!query;
  $("explorerSearchHint").textContent=query?"Searching across all pages. Clear search to return to page view.":(groups.find(g=>g.id===chosen)?.label||"");
  const grid=$("explorerGrid");grid.replaceChildren();
  hits.slice(0,100).forEach(w=>{const b=node("button","explorer-word");b.type="button";
-  b.append(node("span","explorer-word-title",w.word),node("small","",w.page>0?"Page "+w.page+" · #"+w.number:(w.number?"#"+w.number:"")+" · 🔊 tap"));
+  b.append(node("span","explorer-word-title",w.word),node("small","",w.page>0?(w.beeLevel?w.beeLevel+" · ":"")+"Page "+w.page+" · #"+w.number:(w.number?"#"+w.number:"")+" · 🔊 tap"));
   if(guide[norm(w.word)])b.append(node("span","explorer-badge","🧩 Root clues"));
   b.onclick=()=>{detail(w);voice(w.word);$("explorerCard").scrollIntoView({behavior:"smooth",block:"nearest"})};grid.append(b);
  });
