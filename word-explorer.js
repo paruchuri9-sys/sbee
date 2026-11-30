@@ -85,7 +85,10 @@ function detail(w){
    const card=node("div","explorer-learning");
    card.append(node("strong","", "🧩 "+p.label),node("p","",p.rule),node("small","", "Compare: "+p.example));
    const caution=node("p","explorer-caution","⚠️ Rule limit: "+p.limit);card.append(caution);d.append(card);
-  }}else{
+  }}else if(data?.tip){
+   d.append(node("p","explorer-tip","💎 Word-specific strategy: "+data.tip));
+   d.append(node("p","muted","This is a spelling memory clue, not a universal rule."));
+  }else{
    const letters=Array.from(w.word).filter(c=>/[a-z]/i.test(c));
    const start=letters.slice(0,4).join(""),end=letters.slice(-4).join("");
    d.append(node("p","explorer-tip","🔍 Detective challenge: Look carefully at the first letters (“"+start+"”) and the ending (“"+end+"”). Spell it aloud, cover it, then try again."));
