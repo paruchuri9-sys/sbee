@@ -241,10 +241,101 @@ function pool(){
  return choose([...(store.words.length?listed:demo),...extras]);
 }
 function newRound(){let p=pool();if(!p.length){alert("No words in this set yet. Import a list or choose Mixed garden.");return}round=p.slice().sort(()=>Math.random()-.5).slice(0,+$("roundSize").value);idx=0;session=true;active=0;touch();nextWord()}
-function nextWord(){scored=false;current=round[idx]||null;$("feedback").classList.add("hidden");$("next").classList.add("hidden");$("letters").value="";$("counter").textContent="Word "+(current?idx+1:round.length)+" of "+round.length;if(!current){session=false;$("prompt").textContent="Amazing work! 🌟";$("promptInfo").textContent="Round complete. Start another round to grow stronger.";save();render();return}$("prompt").textContent="Listen carefully 🐝";$("promptInfo").textContent="Say the word, spell it letter by letter, then say the word again.";$("letters").focus();speak("Your word is "+current.word)}
+function nextWord(){clueRequestSerial++;$("practiceClue").classList.add("hidden");scored=false;current=round[idx]||null;$("feedback").classList.add("hidden");$("next").classList.add("hidden");$("letters").value="";$("counter").textContent="Word "+(current?idx+1:round.length)+" of "+round.length;if(!current){session=false;$("prompt").textContent="Amazing work! 🌟";$("promptInfo").textContent="Round complete. Start another round to grow stronger.";save();render();return}$("prompt").textContent="Listen carefully 🐝";$("promptInfo").textContent="Say the word, spell it letter by letter, then say the word again.";$("letters").focus();speak("Your word is "+current.word)}
 $("newRound").onclick=newRound;$("hear").onclick=()=>{if(!current){newRound();return} speak("Your word is "+current.word)};
-$("definition").onclick=()=>{if(current)speak(current.definition||"No definition provided. Ask a parent for help.")};
-$("sentence").onclick=()=>{if(current)speak(current.sentence||"No example sentence provided for this word.")};
+const PRACTICE_SENTENCES={
+"eureka":"Eureka! I finally solved the tricky puzzle.",
+"phenomenon":"The rainbow was a beautiful natural phenomenon.",
+"hypothesis":"Our hypothesis predicts that plants grow better with enough light.",
+"bioluminescence":"The jellyfish glowed with bioluminescence.",
+"hypothermia":"The rescuers brought warm blankets to prevent hypothermia.",
+"photosynthesis":"Plants use sunlight during photosynthesis.",
+"conscientious":"The conscientious student double-checked every answer.",
+"juxtaposition":"The painting uses juxtaposition to compare light and darkness.",
+"chrysanthemum":"A bright chrysanthemum grew beside the garden path.",
+"idiosyncrasy":"One of his idiosyncrasies was collecting unusual pencils.",
+"metamorphosis":"A caterpillar undergoes metamorphosis to become a butterfly.",
+"entrepreneur":"The young entrepreneur started a cookie business.",
+"philanthropy":"Her philanthropy helped children receive new books.",
+"bureaucracy":"The paperwork moved slowly through the bureaucracy.",
+"equilibrium":"The gymnast regained her equilibrium after the jump.",
+"perseverance":"Her perseverance helped her finish the difficult race.",
+"miscellaneous":"The drawer held miscellaneous school supplies.",
+"acquaintance":"I greeted an acquaintance from summer camp.",
+"rhythm":"The drummer kept a steady rhythm.",
+"extraordinary":"The team made an extraordinary discovery.",
+"onomatopoeia":"Buzz is an example of onomatopoeia.",
+"iridescent":"The butterfly's wings looked iridescent in the sunlight.",
+"inconspicuous":"The small beetle stayed inconspicuous under a leaf.",
+"fictitious":"The book describes a fictitious kingdom.",
+"optometrist":"The optometrist checked my eyesight.",
+"rendezvous":"We planned a rendezvous near the fountain.",
+"persnickety":"The persnickety chef inspected every plate.",
+"conspicuous":"The bright orange hat was conspicuous in the crowd.",
+"euphemism":"The phrase 'passed away' is a euphemism.",
+"arachnid":"A spider is an arachnid.",
+"echolocation":"Bats use echolocation to find insects.",
+"cataract":"A cataract can make vision cloudy.",
+"quiche":"We baked a vegetable quiche for lunch.",
+"endothermy":"Endothermy helps many mammals maintain body temperature.",
+"glaucoma":"The doctor explained how glaucoma can affect eyesight.",
+"irrelevant":"That detail was irrelevant to the question.",
+"curriculum":"The science curriculum includes experiments.",
+"perpendicular":"The two lines meet at a perpendicular angle.",
+"pulmonary":"The pulmonary specialist studies lung health."
+};
+const clueCache=new Map();
+let clueRequestSerial=0;
+async function fetchPracticeClue(word){
+ const id=String(word||"").toLowerCase();
+ if(clueCache.has(id))return clueCache.get(id);
+ const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+ if(!response.ok)throw Error("Dictionary unavailable");
+ const results=await response.json();
+ const entries=Array.isArray(results)?results:[];
+ const meanings=entries.flatMap(entry=>(entry.meanings||[]).flatMap(m=>(m.definitions||[]).map(d=>({definition:d.definition,example:d.example,part:m.partOfSpeech}))));
+ const first=meanings.find(x=>typeof x.definition==="string"&&x.definition.trim().length>0);
+ const ex=meanings.find(x=>typeof x.example==="string"&&x.example.trim().length>0);
+ const info={definition:first?.definition||"",sentence:ex?.example||"",source:"Free Dictionary API (Wiktionary contributors)"};
+ clueCache.set(id,info);
+ return info;
+}
+async function showPracticeClue(kind){
+ const word=current;
+ if(!word)return;
+ const serial=++clueRequestSerial;
+ const box=$("practiceClue");
+ box.classList.remove("hidden");
+ const title=kind==="definition"?"💡 Definition":"📝 Example sentence";
+ let value=kind==="definition"?(word.definition||window.BEE_WORD_GUIDE?.[word.word.toLowerCase()]?.meaning||""):(word.sentence||PRACTICE_SENTENCES[word.word.toLowerCase()]||"");
+ let source=word.definition&&kind==="definition"?"Imported study list":value?"BeeBloom learning notes":"";
+ if(!value){
+   box.textContent=title+": Looking up a dictionary entry…";
+   try{
+     const info=await fetchPracticeClue(word.word);
+     if(serial!==clueRequestSerial||current!==word)return;
+     value=info[kind==="definition"?"definition":"sentence"];
+     source=info.source;
+   }catch{
+     if(serial!==clueRequestSerial||current!==word)return;
+   }
+ }
+ if(serial!==clueRequestSerial||current!==word)return;
+ box.replaceChildren();
+ const line=document.createElement("div");
+ line.textContent=title+": "+(value|| (kind==="sentence"?"No verified example sentence is available for this word. Ask a parent to use it in context.":"No verified definition available. Try the dictionary link."));
+ box.append(line);
+ const note=document.createElement("small");
+ note.textContent=value?(source||"Study material"):"Online dictionary could not provide this information.";
+ const a=document.createElement("a");
+ a.textContent=" Check dictionary";
+ a.href="https://www.merriam-webster.com/dictionary/"+encodeURIComponent(word.word);
+ a.target="_blank";a.rel="noopener noreferrer";
+ note.append(a);box.append(note);
+ speak(value|| (kind==="sentence"?"No example sentence is available for this word.":"No definition is available for this word."));
+}
+$("definition").onclick=()=>showPracticeClue("definition");
+$("sentence").onclick=()=>showPracticeClue("sentence");
 $("skip").onclick=()=>{if(current){if(!scored)record(false,true);idx++;nextWord()}};
 $("next").onclick=()=>{idx++;nextWord()};
 function record(correct,skipped=false){store.attempts.push({word:current.word,correct,skipped,source:current.source||"listed",date:new Date().toISOString(),letters:$("letters").value,seconds:active});save()}
