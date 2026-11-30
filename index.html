@@ -50,6 +50,11 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
 .explorer-source{display:inline-block;margin-top:12px;color:#5944aa;font-weight:800}
 @media(max-width:650px){.explorer-picker{grid-template-columns:1fr}.explorer-header{padding:17px}.explorer-header .flower{font-size:45px}.explorer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.explorer-word{padding:11px;min-height:90px}.explorer-word-title{font-size:17px}.explorer-card{padding:16px}}
 
+
+.explorer-credit{display:block;color:#6f6a89;font-size:12px;margin-top:10px;line-height:1.5}.explorer-credit a{color:#5944aa;font-weight:800}
+.explorer-learning{border:1px solid #dfd8fa;background:#f8f6ff;padding:15px;border-radius:16px;margin:12px 0}.explorer-learning strong{font-size:18px;color:#5d46a8}.explorer-learning p{margin:9px 0}.explorer-learning small{display:block;color:#625a80;font-size:13px}.explorer-caution{color:#6c597c;font-size:13px}
+.explorer-memory{padding:16px;background:#f2f8ff;border-radius:16px;margin-top:12px}.explorer-memory input{width:100%;margin:8px 0 12px}.explorer-memory button{margin-bottom:9px}
+.explorer-card a:focus-visible,.explorer-card button:focus-visible{outline:3px solid #7864cc;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -92,8 +97,8 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
  <div id="explorerDetail"></div>
  <button id="explorerRepeat" class="secondary">🔁 Say it again</button>
 </article>
-<p class="privacy">🔒 Your imported word list and its PDF page numbers stay on this device. Sample words appear if no list is imported. Both study list layouts are built in. List 1 has 24 pages; List 2 has six pages with One Bee, Two Bee, and Three Bee. Both contain the same 450 words, not 900 different words. Root notes are provided only where reviewed. Browser speech is a pronunciation aid and may not pronounce every unusual word correctly.</p>
+<p class="privacy">🔒 Your imported word list and its PDF page numbers stay on this device. Sample words appear if no list is imported. Both study list layouts are built in. List 1 has 24 pages; List 2 has six pages with One Bee, Two Bee, and Three Bee. Both contain the same 450 words, not 900 different words. Root notes are provided only where reviewed. Other words get explicitly labeled spelling observations, not guessed origins. Definitions can load from an independent online dictionary; they require internet and are not identical to the Scripps PDF. Browser speech may mispronounce unusual words.</p>
 <p id="explorerStatus" class="muted" role="status"></p>
 </section>
 <footer>Made with 💜, little wings, and curiosity. BeeBloom v1 | Prototype</footer></main></div>
-<script src="embedded-words.js?v=20261129" defer></script><script src="second-list.js?v=20261129" defer></script><script src="app.js?v=two-lists-20261129" defer></script><script src="word-guide.js?v=1" defer></script><script src="word-explorer.js?v=two-lists-20261129" defer></script><script type="module" src="pdf-import.js?v=3"></script></body></html>
+<script src="embedded-words.js?v=20261129" defer></script><script src="second-list.js?v=20261129" defer></script><script src="app.js?v=two-lists-20261129" defer></script><script src="word-guide.js?v=1" defer></script><script src="word-patterns.js?v=1" defer></script><script src="word-explorer.js?v=learning-lab-20261129" defer></script><script type="module" src="pdf-import.js?v=3"></script></body></html>
