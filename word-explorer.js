@@ -6,7 +6,7 @@ let selected=null;
 function sourceWords(){
  const words=store.words&&store.words.length?store.words:[...demo,...unseen].map((w,i)=>({...w,number:i+1,page:0,source:"demo"}));
  if(store.activeList==="six"&&window.BEE_SECOND_LIST){
-  return words.map(w=>({...w,page:window.BEE_SECOND_LIST.pageFor(w.number),beeLevel:window.BEE_SECOND_LIST.levelFor(w.number)}));
+  return words.map(w=>{const printed=window.BEE_SECOND_LIST.printedSpelling?.[w.number];return {...w,page:window.BEE_SECOND_LIST.pageFor(w.number),beeLevel:window.BEE_SECOND_LIST.levelFor(w.number),word:printed||w.word,originalSpelling:printed?w.word:undefined}});
  }
  return words;
 }
@@ -30,6 +30,7 @@ function detail(w){
  hear.onclick=()=>voice(w.word);slow.onclick=()=>voice(w.word,.72);controls.append(hear,slow);d.append(controls);
  const location=node("p","muted",w.page>0?"📖 "+(w.beeLevel?w.beeLevel+" · ":"")+"PDF page "+w.page+(w.number?" • Word #"+w.number:""):"🌼 From a word set"+(w.number?" • #"+w.number:""));
  d.append(location);
+ if(w.originalSpelling)d.append(node("p","explorer-tip","The scanned six-page edition prints “"+w.word+"”; the detailed edition prints “"+w.originalSpelling+"”. Check the official competition dictionary."));
  if(w.partOfSpeech)d.append(node("p","explorer-meta","Part of speech: "+w.partOfSpeech));
  if(w.definition)d.append(node("p","explorer-def","💡 "+w.definition));
  else d.append(node("p","explorer-def","💡 Meaning not provided in this word list."));
