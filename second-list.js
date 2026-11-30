@@ -12,6 +12,9 @@ window.BEE_SECOND_LIST={
   {name:"Two Bee",start:151,end:300,pages:[3,4]},
   {name:"Three Bee",start:301,end:450,pages:[5,6]}
  ],
- // The scanned six-page copy prints "sharpei" at #409, while the\n // detailed 24-page edition prints "shar-pei". Preserve both forms.\n printedSpelling:{409:"sharpei"},\n pageFor:function(number){const n=Number(number);if(!Number.isInteger(n)||n<1||n>450)return 0;return this.pageEnds.findIndex(end=>n<=end)+1},
+ // The scanned six-page copy prints "sharpei" at #409, while the
+ // detailed 24-page edition prints "shar-pei". Preserve both forms.
+ printedSpelling:{409:"sharpei"},
+ pageFor:function(number){const n=Number(number);if(!Number.isInteger(n)||n<1||n>450)return 0;return this.pageEnds.findIndex(end=>n<=end)+1},
  levelFor:function(number){const n=Number(number);const level=this.levels.find(x=>n>=x.start&&n<=x.end);return level?level.name:""}
 };
