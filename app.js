@@ -62,6 +62,18 @@ const KEY="beebloom_v1_data";
 let store;
 try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{store={}}
 store.words=Array.isArray(store.words)?store.words:[];
+// Built-in page index loads immediately, with no import or setup.
+// Retain any local definitions and past attempts. Upgrade older 450-word
+// imports to include the authoritative PDF page and word-number positions.
+if(Array.isArray(window.BEE_OFFICIAL_WORDS)&&window.BEE_OFFICIAL_WORDS.length===450){
+ const source=store.words;
+ const byNumber=new Map(source.map(w=>[Number(w.number),w]).filter(([n])=>Number.isInteger(n)));
+ const byWord=new Map(source.map(w=>[String(w.word||"").toLowerCase(),w]));
+ store.words=window.BEE_OFFICIAL_WORDS.map(w=>{
+  const old=byNumber.get(w.number)||byWord.get(w.word.toLowerCase());
+  return {...w,...(old||{}),number:w.number,page:w.page,word:w.word,source:"listed"};
+ });
+}
 store.attempts=Array.isArray(store.attempts)?store.attempts:[];
 store.time=store.time&&typeof store.time==="object"?store.time:{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){alert("Unable to save. Export progress to protect your work.")}};
