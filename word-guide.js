@@ -4,6 +4,7 @@
 // These entries are NOT copied from the copyrighted Scripps PDF.
 // "chunks" are memory aids, not phonetic transcriptions.
 window.BEE_WORD_GUIDE={
+ "eureka":{chunks:["eu","re","ka"],roots:[["Greek heurēka","“I have found it!”"],["heuriskein","to find or discover"]],origin:"An Ancient Greek exclamation traditionally connected with the scientist Archimedes.",tip:"Eureka! is what you shout after a discovery. Remember the unusual opening eu- and the -eka ending. These are spelling chunks, not separate Greek roots.",meaning:"A joyful shout when you suddenly discover or solve something.",source:"https://www.etymonline.com/word/eureka"},
  "chrysanthemum":{chunks:["chrys","anthemum"],roots:[["chrys-","gold"],["anthem-","flower"]],origin:"From Greek words for “gold” and “flower.”",tip:"The flower's name is literally a golden flower.",source:"https://www.etymonline.com/word/chrysanthemum"},
  "idiosyncrasy":{chunks:["idio","syn","crasy"],roots:[["idio-","one's own"],["syn-","together"],["-crasy","mixture"]],origin:"From Greek elements meaning one's own + together + mixture.",tip:"Think: a person's own unique mix of habits.",source:"https://www.etymonline.com/word/idiosyncrasy"},
  "juxtaposition":{chunks:["juxta","position"],roots:[["juxta","beside or near"],["position","placement"]],origin:"Through French, combining Latin juxta (“beside”) and position.",tip:"Two things placed beside each other for comparison.",source:"https://www.etymonline.com/word/juxtaposition"},
