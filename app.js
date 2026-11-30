@@ -76,6 +76,8 @@ if(Array.isArray(window.BEE_OFFICIAL_WORDS)&&window.BEE_OFFICIAL_WORDS.length===
 }
 store.attempts=Array.isArray(store.attempts)?store.attempts:[];
 store.time=store.time&&typeof store.time==="object"?store.time:{};
+store.activeList=store.activeList==="six"?"six":"detailed";
+store.beeLevel=["one","two","three","all"].includes(store.beeLevel)?store.beeLevel:"three";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){alert("Unable to save. Export progress to protect your work.")}};
 const $=x=>document.getElementById(x);
 const today=()=>new Date().toLocaleDateString("en-CA");
@@ -194,9 +196,26 @@ setInterval(()=>{if(session&&!document.hidden&&Date.now()-lastActivity<60000){ac
  // Restrict every practice mode to the advanced end (entries 249–450).
  // For imported CSV/TXT without numbered entries, use the final 45% of its
  // existing order as a *proxy* only; this assumes the list was ordered by difficulty.
+function updateListSelectors(){
+ for(const id of ["practiceList","explorerList"]){const el=$(id);if(el)el.value=store.activeList;}
+ const level=$("beeLevel");if(level){level.value=store.beeLevel;level.closest("label").hidden=store.activeList!=="six";}
+ const difficulty=$("difficulty");if(difficulty)difficulty.closest("label").hidden=store.activeList==="six";
+}
+function selectList(value){
+ store.activeList=value==="six"?"six":"detailed";save();
+ updateListSelectors();window.BeeExplorer?.refresh();
+}
+["practiceList","explorerList"].forEach(id=>{const el=$(id);if(el)el.onchange=e=>selectList(e.target.value)});
+$("beeLevel").onchange=e=>{store.beeLevel=e.target.value;save();window.BeeExplorer?.refresh()};
+updateListSelectors();
 function hardImported(){
  const items=store.words||[];
  if(!items.length)return [];
+ if(store.activeList==="six"){
+  const ranges={one:[1,150],two:[151,300],three:[301,450],all:[1,450]};
+  const [lo,hi]=ranges[store.beeLevel]||ranges.three;
+  return items.filter(w=>Number(w.number)>=lo&&Number(w.number)<=hi);
+ }
  const numbered=items.filter(w=>Number.isInteger(Number(w.number))&&Number(w.number)>0);
  if(numbered.length===items.length)return items.filter(w=>Number(w.number)>=249);
  const cutoff=Math.max(0,Math.floor(items.length*0.55));
@@ -212,7 +231,7 @@ function pool(){
  const set=$("set").value, listed=hardImported();
  const extras=unseen.map(w=>({...w,source:"unseen"}));
  const tier=$("difficulty")?.value||"all";
- const choose=items=>tier==="all"?items:items.filter(w=>difficulty(w)===tier||difficulty(w)==="unrated");
+ const choose=items=>store.activeList==="six"||tier==="all"?items:items.filter(w=>difficulty(w)===tier||difficulty(w)==="unrated");
  if(set==="listed")return choose(listed.length?listed:store.words.length?[]:demo);
  if(set==="unseen")return choose(extras);
  if(set==="review"){
