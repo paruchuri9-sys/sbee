@@ -214,7 +214,7 @@ function hardImported(){
  if(store.activeList==="six"){
   const ranges={one:[1,150],two:[151,300],three:[301,450],all:[1,450]};
   const [lo,hi]=ranges[store.beeLevel]||ranges.three;
-  return items.filter(w=>Number(w.number)>=lo&&Number(w.number)<=hi);
+  return items.filter(w=>Number(w.number)>=lo&&Number(w.number)<=hi).map(w=>{const printed=window.BEE_SECOND_LIST?.printedSpelling?.[w.number];return printed?{...w,word:printed,alternates:[...(w.alternates||[]),w.word]}:w});
  }
  const numbered=items.filter(w=>Number.isInteger(Number(w.number))&&Number(w.number)>0);
  if(numbered.length===items.length)return items.filter(w=>Number(w.number)>=249);
