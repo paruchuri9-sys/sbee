@@ -3,6 +3,31 @@
 const $=id=>document.getElementById(id), guide=window.BEE_WORD_GUIDE||{};
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 let selected=null;
+let lookupVersion=0;
+const meaningCache=new Map();
+async function loadMeaning(word,holder,version){
+ const key=String(word||'').trim().toLowerCase();
+ if(!key){holder.textContent='No dictionary query available.';return;}
+ const apply=info=>{
+  if(version!==lookupVersion||!selected||norm(selected.word)!==norm(word))return;
+  holder.replaceChildren();
+  if(!info){holder.textContent='💡 No independent dictionary entry was found. Try the Merriam-Webster link below.';return;}
+  holder.append(node('span','', '💡 '+info.definition));
+  const credit=node('small','explorer-credit','Definition from the Free Dictionary API (Wiktionary contributors), not the Scripps PDF. ');
+  const link=node('a','','View source');link.href=info.url;link.target='_blank';link.rel='noopener noreferrer';credit.append(link);holder.append(credit);
+ };
+ if(meaningCache.has(key)){apply(meaningCache.get(key));return;}
+ try{
+  const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
+  if(!response.ok)throw Error('Dictionary lookup failed');
+  const items=await response.json();
+  const entry=Array.isArray(items)?items.find(x=>Array.isArray(x.meanings)&&x.meanings.length):null;
+  const sense=entry?.meanings?.flatMap(m=>m.definitions||[]).find(d=>typeof d.definition==='string'&&d.definition.length<550);
+  const info=sense?{definition:sense.definition,url:entry.sourceUrls?.[0]||'https://en.wiktionary.org/wiki/'+encodeURIComponent(word)}:null;
+  meaningCache.set(key,info);apply(info);
+ }catch(e){if(version===lookupVersion)holder.textContent='💡 Definition unavailable offline. Use the dictionary link below or import the PDF locally.';}
+}
+
 function sourceWords(){
  const words=store.words&&store.words.length?store.words:[...demo,...unseen].map((w,i)=>({...w,number:i+1,page:0,source:"demo"}));
  if(store.activeList==="six"&&window.BEE_SECOND_LIST){
@@ -22,7 +47,7 @@ function pageGroups(words){
 function node(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
 function voice(word,rate){if(typeof speak==="function"){if(rate==null){speak(word);return}const old=voicePreference.rate;voicePreference.rate=rate;try{speak(word)}finally{voicePreference.rate=old}}else $("explorerStatus").textContent="Speech is not available on this browser."}
 function detail(w){
- selected=w;const name=$("explorerWord"),d=$("explorerDetail"),data=guide[norm(w.word)];
+ selected=w;const version=++lookupVersion;const name=$("explorerWord"),d=$("explorerDetail"),data=guide[norm(w.word)];
  name.textContent=w.word;d.replaceChildren();
  const title=node("div","explorer-eyebrow","🔍 WORD DETECTIVE FILE");d.append(title);
  const controls=node("div","explorer-actions");
@@ -32,8 +57,9 @@ function detail(w){
  d.append(location);
  if(w.originalSpelling)d.append(node("p","explorer-tip","The scanned six-page edition prints “"+w.word+"”; the detailed edition prints “"+w.originalSpelling+"”. Check the official competition dictionary."));
  if(w.partOfSpeech)d.append(node("p","explorer-meta","Part of speech: "+w.partOfSpeech));
- if(w.definition)d.append(node("p","explorer-def","💡 "+w.definition));
- else d.append(node("p","explorer-def","💡 Meaning not provided in this word list."));
+ const meaning=node("p","explorer-def",w.definition?"💡 "+w.definition:data?.meaning?"💡 "+data.meaning:"💡 Looking up a definition…");d.append(meaning);
+ if(!w.definition&&!data?.meaning)loadMeaning(w.word,meaning,version);
+ const dictionary=node("a","explorer-source","📖 Check Merriam-Webster");dictionary.href="https://www.merriam-webster.com/dictionary/"+encodeURIComponent(w.word);dictionary.target="_blank";dictionary.rel="noopener noreferrer";d.append(dictionary);
  if(w.sentence)d.append(node("p","explorer-meta","Example: "+w.sentence));
  if(data){
   d.append(node("h3","","🧩 Break the code"));
@@ -53,6 +79,26 @@ function detail(w){
   d.append(node("h3","","🌍 Word origin"));
   d.append(node("p","muted","A verified root and origin note has not been added for this word yet. Check a trusted dictionary with a grown-up. No origin has been guessed."));
  }
+ d.append(node("h3","","🧪 Spelling Lab: rules & tricky structures"));
+ const patterns=window.BEE_PATTERN_LEARNING?.learn(w.word)||[];
+ if(patterns.length){for(const p of patterns){
+   const card=node("div","explorer-learning");
+   card.append(node("strong","", "🧩 "+p.label),node("p","",p.rule),node("small","", "Compare: "+p.example));
+   const caution=node("p","explorer-caution","⚠️ Rule limit: "+p.limit);card.append(caution);d.append(card);
+  }}else{
+   const letters=Array.from(w.word).filter(c=>/[a-z]/i.test(c));
+   const start=letters.slice(0,4).join(""),end=letters.slice(-4).join("");
+   d.append(node("p","explorer-tip","🔍 Detective challenge: Look carefully at the first letters (“"+start+"”) and the ending (“"+end+"”). Spell it aloud, cover it, then try again."));
+   d.append(node("p","muted","No specific spelling rule has been verified for this word. This is a memorization exercise, not a claimed root."));
+  }
+ const testBtn=node("button","secondary","🎯 Test your memory");
+ const testBox=node("div","explorer-memory");testBox.hidden=true;
+ const entry=node("input","");entry.type="text";entry.autocomplete="off";entry.spellcheck=false;entry.placeholder="Type the spelling from memory";entry.setAttribute("aria-label","Type the word from memory");
+ const check=node("button","primary","Check");const result=node("p","","");
+ check.onclick=()=>{const guess=norm(entry.value).replace(/[^a-z]/g,""),answer=norm(w.word).replace(/[^a-z]/g,"");result.textContent=!guess?"Enter your spelling first.":guess===answer?"🌟 You got it! Cover the word and try tomorrow, too.":"🌱 Keep practicing. Compare your letters to the word above."};
+ testBox.append(node("p","","Look away from the word, then type it from memory."),entry,check,result);
+ testBtn.onclick=()=>{testBox.hidden=!testBox.hidden;if(!testBox.hidden)entry.focus()};
+ d.append(testBtn,testBox);
  if(Array.isArray(w.alternates)&&w.alternates.length)d.append(node("p","muted","Other accepted spelling(s) in the imported list: "+w.alternates.join(", ")+". These are spelling alternatives, not necessarily different pronunciations."));
  $("explorerCard").hidden=false;
 }
@@ -78,7 +124,7 @@ function draw(){
 }
 $("explorerPage").onchange=()=>{selected=null;$("explorerCard").hidden=true;draw()};
 $("explorerSearch").oninput=()=>{selected=null;$("explorerCard").hidden=true;draw()};
-$("explorerClose").onclick=()=>{$("explorerCard").hidden=true;selected=null};
+$("explorerClose").onclick=()=>{$("explorerCard").hidden=true;selected=null;lookupVersion++};
 $("explorerRepeat").onclick=()=>{if(selected)voice(selected.word)};
 window.BeeExplorer={refresh:draw};
 draw();
