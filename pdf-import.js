@@ -2,7 +2,7 @@
 // Copyrighted PDF content stays in the browser's storage, never in the repository.
 const input=document.getElementById("import");
 if(input){
- input.accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain";
+ input.accept=".pdf,.csv,.txt,.json,application/json,application/pdf,text/csv,text/plain";
  const intro=input.closest(".panel")?.querySelector("p");
  if(intro)intro.textContent="Import the official PDF directly on this device, or CSV (word,definition,sentence) or TXT (one word per line). The PDF is read locally; no list is bundled with this site.";
  const help=document.getElementById("importNote");
