@@ -289,7 +289,7 @@ let clueRequestSerial=0;
 async function fetchPracticeClue(word){
  const id=String(word||"").toLowerCase();
  if(clueCache.has(id))return clueCache.get(id);
- const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+ const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word),{signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(8000):undefined});
  if(!response.ok)throw Error("Dictionary unavailable");
  const results=await response.json();
  const entries=Array.isArray(results)?results:[];
