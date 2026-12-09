@@ -241,7 +241,7 @@ function pool(){
  return choose([...(store.words.length?listed:demo),...extras]);
 }
 function newRound(){let p=pool();if(!p.length){alert("No words in this set yet. Import a list or choose Mixed garden.");return}round=p.slice().sort(()=>Math.random()-.5).slice(0,+$("roundSize").value);idx=0;session=true;active=0;touch();nextWord()}
-function nextWord(){clueRequestSerial++;$("practiceClue").classList.add("hidden");scored=false;current=round[idx]||null;$("feedback").classList.add("hidden");$("next").classList.add("hidden");$("letters").value="";$("counter").textContent="Word "+(current?idx+1:round.length)+" of "+round.length;if(!current){session=false;$("prompt").textContent="Amazing work! 🌟";$("promptInfo").textContent="Round complete. Start another round to grow stronger.";save();render();return}$("prompt").textContent="Listen carefully 🐝";$("promptInfo").textContent="Say the word, spell it letter by letter, then say the word again.";$("letters").focus();speak("Your word is "+current.word)}
+function nextWord(){clueRequestSerial++;$("practiceClue").classList.add("hidden");$("answerPanel").classList.add("hidden");$("revealAnswer").disabled=false;$("check").disabled=false;$("letters").disabled=false;scored=false;current=round[idx]||null;$("feedback").classList.add("hidden");$("next").classList.add("hidden");$("letters").value="";$("counter").textContent="Word "+(current?idx+1:round.length)+" of "+round.length;if(!current){session=false;$("prompt").textContent="Amazing work! 🌟";$("promptInfo").textContent="Round complete. Start another round to grow stronger.";save();render();return}$("prompt").textContent="Listen carefully 🐝";$("promptInfo").textContent="Say the word, spell it letter by letter, then say the word again.";$("letters").focus();speak("Your word is "+current.word)}
 $("newRound").onclick=newRound;$("hear").onclick=()=>{if(!current){newRound();return} speak("Your word is "+current.word)};
 const PRACTICE_SENTENCES={
 "eureka":"Eureka! I finally solved the tricky puzzle.",
@@ -300,42 +300,86 @@ async function fetchPracticeClue(word){
  clueCache.set(id,info);
  return info;
 }
-async function showPracticeClue(kind){
- const word=current;
- if(!word)return;
- const serial=++clueRequestSerial;
- const box=$("practiceClue");
- box.classList.remove("hidden");
- const title=kind==="definition"?"💡 Definition":"📝 Example sentence";
- let value=kind==="definition"?(word.definition||window.BEE_WORD_GUIDE?.[word.word.toLowerCase()]?.meaning||""):(word.sentence||PRACTICE_SENTENCES[word.word.toLowerCase()]||"");
- let source=word.definition&&kind==="definition"?"Imported study list":value?"BeeBloom learning notes":"";
- if(!value){
-   box.textContent=title+": Looking up a dictionary entry…";
-   try{
-     const info=await fetchPracticeClue(word.word);
-     if(serial!==clueRequestSerial||current!==word)return;
-     value=info[kind==="definition"?"definition":"sentence"];
-     source=info.source;
-   }catch{
-     if(serial!==clueRequestSerial||current!==word)return;
-   }
+// Not a usage example: provides useful meaning in a complete sentence
+// without pretending an unverified contextual example was sourced.
+function meaningSentence(word,definition){
+ const clean=String(definition||"").trim().replace(/[.!?\s]+$/,"");
+ return clean?"In our vocabulary lesson, “"+word+"” means "+clean.charAt(0).toLowerCase()+clean.slice(1)+".":"";
+}
+async function completeClues(word){
+ const key=word.word.toLowerCase();
+ let definition=word.definition||window.BEE_WORD_GUIDE?.[key]?.meaning||"";
+ let sentence=word.sentence||PRACTICE_SENTENCES[key]||"";
+ let source=definition||sentence?"Stored study note":"";
+ let lookupFailed=false;
+ if(!definition||!sentence){
+  try{
+   const result=await fetchPracticeClue(word.word);
+   if(!definition)definition=result.definition||"";
+   if(!sentence)sentence=result.sentence||"";
+   if(!source)source=result.source;
+  }catch{lookupFailed=true}
  }
+ return {definition,sentence,source,lookupFailed};
+}
+async function showPracticeClue(kind){
+ const word=current;if(!word)return;
+ const serial=++clueRequestSerial,box=$("practiceClue");
+ box.classList.remove("hidden");
+ box.textContent="🔎 Finding "+(kind==="definition"?"a definition":"an example sentence")+"…";
+ const result=await completeClues(word);
  if(serial!==clueRequestSerial||current!==word)return;
+ const title=kind==="definition"?"💡 Definition":"📝 Example sentence";
+ let value=kind==="definition"?result.definition:result.sentence;
+ let fallback=false;
+ if(kind==="sentence"&&!value&&result.definition){
+  value=meaningSentence(word.word,result.definition);
+  fallback=true;
+ }
  box.replaceChildren();
  const line=document.createElement("div");
- line.textContent=title+": "+(value|| (kind==="sentence"?"No verified example sentence is available for this word. Ask a parent to use it in context.":"No verified definition available. Try the dictionary link."));
+ line.textContent=(fallback?"💡 Meaning in a sentence (not an example of usage)":title)+": "+(value||"No dictionary text was available. Follow the dictionary link to check this word.");
  box.append(line);
  const note=document.createElement("small");
- note.textContent=value?(source||"Study material"):"Online dictionary could not provide this information.";
- const a=document.createElement("a");
- a.textContent=" Check dictionary";
+ note.textContent=fallback?"Generated from a dictionary definition; not a verified usage example.":(value?result.source:"Unavailable from the online dictionary.");
+ const a=document.createElement("a");a.textContent=" Check dictionary";
  a.href="https://www.merriam-webster.com/dictionary/"+encodeURIComponent(word.word);
- a.target="_blank";a.rel="noopener noreferrer";
- note.append(a);box.append(note);
- speak(value|| (kind==="sentence"?"No example sentence is available for this word.":"No definition is available for this word."));
+ a.target="_blank";a.rel="noopener noreferrer";note.append(a);box.append(note);
+ if(value)speak(value);
 }
 $("definition").onclick=()=>showPracticeClue("definition");
 $("sentence").onclick=()=>showPracticeClue("sentence");
+
+$("revealAnswer").onclick=async()=>{
+ const word=current;if(!word||scored)return;
+ scored=true;
+ clueRequestSerial++;
+ const serial=clueRequestSerial;
+ $("revealAnswer").disabled=true;
+ $("check").disabled=true;
+ $("letters").disabled=true;
+ const box=$("answerPanel");box.classList.remove("hidden");box.replaceChildren();
+ const title=document.createElement("div");title.className="answer-word";title.textContent="🆘 "+word.word;
+ const spelled=document.createElement("p");
+ spelled.textContent="Spelling: "+Array.from(word.word).map(ch=>ch===" "?"[space]":ch==="-"?"[hyphen]":ch.toUpperCase()).join(" · ");
+ const def=document.createElement("p");def.textContent="💡 Looking up definition…";
+ const ex=document.createElement("p");ex.textContent="📝 Looking up example sentence…";
+ const footer=document.createElement("small");footer.textContent="Revealed answer: not scored as a correct attempt.";
+ box.append(title,spelled,def,ex,footer);
+ store.attempts.push({word:word.word,correct:false,skipped:true,revealed:true,source:word.source||"listed",date:new Date().toISOString(),letters:"",seconds:active});
+ save();render();
+ $("feedback").classList.add("hidden");
+ $("next").classList.remove("hidden");
+ const result=await completeClues(word);
+ if(serial!==clueRequestSerial||current!==word)return;
+ def.textContent="💡 Definition: "+(result.definition||"Not available from the dictionary.");
+ if(result.sentence)ex.textContent="📝 Example sentence: "+result.sentence;
+ else if(result.definition)ex.textContent="💡 Meaning in a sentence (not a usage example): "+meaningSentence(word.word,result.definition);
+ else ex.textContent="📝 No independently verified usage example was available.";
+ footer.textContent="Revealed answer, not a correct attempt. Definition and examples depend on dictionary availability.";
+ speak("The spelling is "+Array.from(word.word).join(", ")+". "+(result.definition?"Definition: "+result.definition+". ":"")+(result.sentence?"Example: "+result.sentence:""));
+};
+
 $("skip").onclick=()=>{if(current){if(!scored)record(false,true);idx++;nextWord()}};
 $("next").onclick=()=>{idx++;nextWord()};
 function record(correct,skipped=false){store.attempts.push({word:current.word,correct,skipped,source:current.source||"listed",date:new Date().toISOString(),letters:$("letters").value,seconds:active});save()}
@@ -361,7 +405,7 @@ try{r.start()}catch{$("voiceNote").textContent="Could not start microphone. Try 
 };
 $("patternsGrid").innerHTML=patterns.map((p,i)=>'<button class="pattern" data-lesson="'+i+'"><span>'+p[0]+'</span><b>'+p[1]+'</b><small>'+p[2]+'</small></button>').join("");
 document.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{const p=patterns[+b.dataset.lesson];$("lesson").innerHTML="<h2>"+p[0]+" "+p[1]+"</h2><p><b>Clue:</b> "+p[3]+"</p><p><b>Examples:</b> "+p[4]+"</p><p><b>Be careful:</b> "+p[5]+"</p><button class='primary' id='lessonSpeak'>🔊 Hear explanation</button>";$("lessonSpeak").onclick=()=>speak(p[3]+" Examples: "+p[4]+". "+p[5])});
-function render(){const a=store.attempts,correct=a.filter(x=>x.correct).length;const secs=Object.values(store.time).reduce((p,c)=>p+(Number(c)||0),0);$("homeWords").textContent=store.words.length?hardImported().length:demo.length;$("homeMinutes").textContent=Math.floor((store.time[today()]||0)/60)+" min";$("homeAccuracy").textContent=a.length?Math.round(100*correct/a.length)+"%":"0%";$("activeTotal").textContent=Math.floor(secs/60)+" min";$("attemptTotal").textContent=a.length;const un=a.filter(x=>x.source==="unseen");$("unseenRate").textContent=un.length?Math.round(100*un.filter(x=>x.correct).length/un.length)+"%":"0%";const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {key:d.toLocaleDateString("en-CA"),label:d.toLocaleDateString("en-US",{weekday:"short"})}});const max=Math.max(1,...days.map(x=>store.time[x.key]||0));$("bars").innerHTML=days.map(x=>'<div class="bar-wrap"><div class="bar" style="height:'+Math.max(3,120*(store.time[x.key]||0)/max)+'px"></div>'+x.label+'<br>'+Math.floor((store.time[x.key]||0)/60)+'m</div>').join("");$("history").textContent="";a.slice(-15).reverse().forEach(x=>{let d=document.createElement("div");d.className="row";const left=document.createElement("span");left.textContent=x.word+" · "+(x.source||"listed");const right=document.createElement("b");right.textContent=x.skipped?"Skipped":x.correct?"✓ Correct":"✕ Missed";d.append(left,right);$("history").append(d)});if(!a.length)$("history").textContent="No attempts yet. Let's practice!"}
+function render(){const a=store.attempts,judged=a.filter(x=>!x.skipped&&!x.revealed),correct=judged.filter(x=>x.correct).length;const secs=Object.values(store.time).reduce((p,c)=>p+(Number(c)||0),0);$("homeWords").textContent=store.words.length?hardImported().length:demo.length;$("homeMinutes").textContent=Math.floor((store.time[today()]||0)/60)+" min";$("homeAccuracy").textContent=judged.length?Math.round(100*correct/judged.length)+"%":"0%";$("activeTotal").textContent=Math.floor(secs/60)+" min";$("attemptTotal").textContent=judged.length;const un=judged.filter(x=>x.source==="unseen");$("unseenRate").textContent=un.length?Math.round(100*un.filter(x=>x.correct).length/un.length)+"%":"0%";const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {key:d.toLocaleDateString("en-CA"),label:d.toLocaleDateString("en-US",{weekday:"short"})}});const max=Math.max(1,...days.map(x=>store.time[x.key]||0));$("bars").innerHTML=days.map(x=>'<div class="bar-wrap"><div class="bar" style="height:'+Math.max(3,120*(store.time[x.key]||0)/max)+'px"></div>'+x.label+'<br>'+Math.floor((store.time[x.key]||0)/60)+'m</div>').join("");$("history").textContent="";a.slice(-15).reverse().forEach(x=>{let d=document.createElement("div");d.className="row";const left=document.createElement("span");left.textContent=x.word+" · "+(x.source||"listed");const right=document.createElement("b");right.textContent=x.revealed?"Revealed":x.skipped?"Skipped":x.correct?"✓ Correct":"✕ Missed";d.append(left,right);$("history").append(d)});if(!a.length)$("history").textContent="No attempts yet. Let's practice!"}
 function csvRows(text){let out=[],row=[],field="",quote=false;for(let i=0;i<text.length;i++){let ch=text[i];if(ch==='"'){if(quote&&text[i+1]==='"'){field+='"';i++}else quote=!quote}else if(ch===","&&!quote){row.push(field);field=""}else if((ch==="\n"||ch==="\r")&&!quote){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(x=>x.trim()))out.push(row);row=[];field=""}else field+=ch}row.push(field);if(row.some(x=>x.trim()))out.push(row);return out}
 $("import").onchange=async e=>{const file=e.target.files[0];if(!file)return;const text=await file.text();let words;if(file.name.toLowerCase().endsWith(".json")){try{const parsed=JSON.parse(text);if(parsed.format!=="beebloom-v1-private-word-list"||!Array.isArray(parsed.words))throw Error("Unsupported private list format");const ids=new Set();words=parsed.words.map(w=>({word:String(w.word||""),number:Number(w.number),page:Number(w.page),definition:String(w.definition||""),sentence:String(w.sentence||""),partOfSpeech:String(w.partOfSpeech||""),alternates:Array.isArray(w.alternates)?w.alternates.filter(x=>typeof x==="string"):[],source:"listed"}));for(const w of words){if(!Number.isInteger(w.number)||!Number.isInteger(w.page)||w.page<1||w.page>100||ids.has(w.number)||!w.word.trim())throw Error("Invalid word number, page or duplicate");ids.add(w.number)}if(words.length!==450||ids.size!==450)throw Error("Expected 450 entries. Found "+words.length)}catch(err){$("importNote").textContent="Private list import failed: "+err.message;return}}else if(file.name.toLowerCase().endsWith(".csv")){let rows=csvRows(text),headers=rows[0].map(x=>x.trim().toLowerCase());const hasHeader=headers.includes("word");const ix=hasHeader?headers.indexOf("word"):0,di=hasHeader?headers.indexOf("definition"):1,si=hasHeader?headers.indexOf("sentence"):2,ni=hasHeader?headers.indexOf("number"):-1;words=rows.slice(hasHeader?1:0).map(r=>({word:(r[ix]||"").trim(),definition:di>=0?(r[di]||"").trim():"",sentence:si>=0?(r[si]||"").trim():"",number:ni>=0?Number(r[ni]):undefined}))}else{words=text.split(/\r?\n/).map(x=>({word:x.trim(),definition:"",sentence:""}))}words=words.filter(x=>x.word&&/^[\p{L}\p{M}\s'-]+$/u.test(x.word));if(!words.length){$("importNote").textContent="No valid words found. Check the file format.";return}store.words=words.map(x=>({...x,source:"listed"}));save();window.BeeExplorer?.refresh();$("importNote").textContent=words.length+" words loaded privately; "+hardImported().length+" selected for harder-only practice.";renderLibrary();render()};
 function renderLibrary(){const words=store.words;const search=$("search").value.toLowerCase();$("wordCount").textContent="("+words.length+")";$("preview").textContent="";words.filter(x=>x.word.toLowerCase().includes(search)).slice(0,60).forEach(x=>{let d=document.createElement("div");d.className="row";const name=document.createElement("b");name.textContent=x.word;const detail=document.createElement("span");detail.textContent=x.definition||"Definition not provided";detail.className="muted";d.append(name,detail);$("preview").append(d)});if(!words.length)$("preview").textContent="No personal words imported."}
