@@ -49,6 +49,13 @@ function voice(word,rate){if(typeof speak==="function"){if(rate==null){speak(wor
 function detail(w){
  selected=w;const version=++lookupVersion;const name=$("explorerWord"),d=$("explorerDetail"),data=guide[norm(w.word)];
  name.textContent=w.word;d.replaceChildren();
+ const pageWords=sourceWords().filter(item=>Number(item.page)===Number(w.page));
+ const pageIndex=pageWords.findIndex(item=>Number(item.number)===Number(w.number));
+ $("explorerPosition").textContent=pageIndex>=0?"Page "+w.page+" • Word "+(pageIndex+1)+" of "+pageWords.length:"";
+ $("explorerPrev").disabled=pageIndex<=0;
+ $("explorerNext").disabled=pageIndex<0||pageIndex>=pageWords.length-1;
+ $("explorerRandom").disabled=pageWords.length<=1;
+
  const title=node("div","explorer-eyebrow","🔍 WORD DETECTIVE FILE");d.append(title);
  const controls=node("div","explorer-actions");
  const hear=node("button","primary","🔊 Hear it"),slow=node("button","secondary","🐢 Hear slowly");
@@ -125,6 +132,28 @@ function draw(){
  if(query&&hits.length>100)grid.append(node("p","muted","Showing the first 100 search results. Refine the search."));
  if(selected){const match=list.find(x=>norm(x.word)===norm(selected.word));if(match)detail(match);else $("explorerCard").hidden=true}
 }
+function moveOnPage(mode){
+ if(!selected)return;
+ const words=sourceWords().filter(w=>Number(w.page)===Number(selected.page));
+ const currentIndex=words.findIndex(w=>Number(w.number)===Number(selected.number));
+ if(currentIndex<0||!words.length)return;
+ let nextIndex;
+ if(mode==="prev")nextIndex=Math.max(0,currentIndex-1);
+ else if(mode==="next")nextIndex=Math.min(words.length-1,currentIndex+1);
+ else {
+  if(words.length<2)return;
+  const choice=Math.floor(Math.random()*(words.length-1));
+  nextIndex=choice>=currentIndex?choice+1:choice;
+ }
+ if(nextIndex===currentIndex)return;
+ const word=words[nextIndex];
+ detail(word);
+ voice(word.word);
+ $("explorerCard").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("explorerPrev").onclick=()=>moveOnPage("prev");
+$("explorerNext").onclick=()=>moveOnPage("next");
+$("explorerRandom").onclick=()=>moveOnPage("random");
 $("explorerPage").onchange=()=>{selected=null;$("explorerCard").hidden=true;draw()};
 $("explorerSearch").oninput=()=>{selected=null;$("explorerCard").hidden=true;draw()};
 $("explorerClose").onclick=()=>{$("explorerCard").hidden=true;selected=null;lookupVersion++};
