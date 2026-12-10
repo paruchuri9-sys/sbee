@@ -57,6 +57,7 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
 .explorer-card a:focus-visible,.explorer-card button:focus-visible{outline:3px solid #7864cc;outline-offset:2px}
 .practice-clue{max-width:690px;margin:10px auto 18px;padding:16px 18px;background:#eef6ff;border:1px solid #cfddfa;border-radius:16px;text-align:left;font-size:16px;line-height:1.6;overflow-wrap:anywhere}.practice-clue small{display:block;font-size:12px;color:#786f97;margin-top:7px}.practice-clue a{color:#5543a1;font-weight:700}
 .explorer-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0 20px}.explorer-navigation button{min-height:44px}.explorer-navigation span{font-size:13px;font-weight:800;color:#746a99;margin-right:auto}.explorer-navigation button:disabled{opacity:.45}.answer-word{font-size:28px;font-weight:900;color:#5f4bb0;letter-spacing:.4px}.answer-panel-note{font-size:13px;color:#766b92;margin-top:9px}
+.explorer-mastery-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.explorer-mastery-toolbar strong{color:#6551aa;margin-right:auto}.explorer-mastered-label{display:flex;align-items:center;gap:10px;background:#ecf9f2;padding:13px 17px;border-radius:13px;font-size:16px;cursor:pointer}.explorer-mastered-label input,.explorer-word-check input{height:22px;width:22px;accent-color:#398c70;flex-shrink:0}.explorer-word-tile{position:relative;min-width:0}.explorer-word-tile>.explorer-word{width:100%;padding-right:40px}.explorer-word-check{position:absolute;top:10px;right:10px;display:flex;align-items:center;justify-content:center;background:#eaf8f1;border-radius:9px;padding:4px;cursor:pointer}.explorer-word-tile.is-mastered>.explorer-word{border-color:#8cc9aa;background:#f4fcf6}.explorer-word-check:focus-within{outline:3px solid #6a59bc}.explorer-mastery-toolbar button{min-height:44px}
 </style>
 </head>
 <body>
@@ -94,7 +95,13 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
 <label>🔎 Find a word anywhere<input type="text" id="explorerSearch" autocomplete="off" placeholder="Type a word or its list number"></label>
 </div>
 <p class="muted" id="explorerCount" role="status"></p><p class="muted" id="explorerSearchHint"></p>
-<div class="explorer-grid" id="explorerGrid"></div>
+<div class="explorer-mastery-toolbar">
+ <strong id="explorerMasteryCount" aria-live="polite">0 comfortable</strong>
+ <button id="explorerTestPage" class="primary" type="button">🎤 Test unchecked on this page</button>
+ <button id="explorerTestAll" class="secondary" type="button">🎲 Test all unchecked words</button>
+ </div>
+ <p class="muted" id="explorerTestNote">Checked means “I'm comfortable.” Tests use only unchecked words; your selections are saved on this device.</p>
+ <div class="explorer-grid" id="explorerGrid"></div>
 <article id="explorerCard" class="explorer-card" hidden aria-label="Word detective card">
  <div class="explorer-card-head"><h2 id="explorerWord"></h2><button class="secondary" id="explorerClose" aria-label="Close word card">✕ Close</button></div>
  <div class="explorer-navigation" aria-label="Navigate words on this page">
@@ -103,6 +110,7 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
  <button id="explorerNext" class="secondary" type="button">Next →</button>
  <button id="explorerRandom" class="primary" type="button">🎲 Random on this page</button>
  </div>
+ <label class="explorer-mastered-label"><input type="checkbox" id="explorerMastered"> ✅ I'm very comfortable with this word</label>
  <div id="explorerDetail"></div>
  <button id="explorerRepeat" class="secondary">🔁 Say it again</button>
 </article>
@@ -110,4 +118,4 @@ main{padding:24px clamp(18px,4vw,60px);max-width:1250px;width:100%;margin:auto}.
 <p id="explorerStatus" class="muted" role="status"></p>
 </section>
 <footer>Made with 💜, little wings, and curiosity. BeeBloom v1 | Prototype</footer></main></div>
-<script src="embedded-words.js?v=20261129" defer></script><script src="second-list.js?v=20261129" defer></script><script src="app.js?v=answers-20261209" defer></script><script src="word-guide.js?v=2" defer></script><script src="word-patterns.js?v=2" defer></script><script src="word-explorer.js?v=page-navigation-20261209" defer></script><script type="module" src="pdf-import.js?v=3"></script></body></html>
+<script src="embedded-words.js?v=20261129" defer></script><script src="second-list.js?v=20261129" defer></script><script src="app.js?v=unchecked-test-20261209" defer></script><script src="word-guide.js?v=2" defer></script><script src="word-patterns.js?v=2" defer></script><script src="word-explorer.js?v=mastery-20261209" defer></script><script type="module" src="pdf-import.js?v=3"></script></body></html>
