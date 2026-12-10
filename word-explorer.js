@@ -66,6 +66,7 @@ function detail(w){
  $("explorerPrev").disabled=pageIndex<=0;
  $("explorerNext").disabled=pageIndex<0||pageIndex>=pageWords.length-1;
  $("explorerRandom").disabled=pageWords.length<=1;
+ $("explorerTestHere").disabled=!pageWords.some(item=>!isComfortable(item));
 
  const title=node("div","explorer-eyebrow","🔍 WORD DETECTIVE FILE");d.append(title);
  const controls=node("div","explorer-actions");
@@ -191,6 +192,7 @@ function testUnchecked(scope){
  if(typeof window.BeeStartUncheckedTest==="function")window.BeeStartUncheckedTest(eligible);
 }
 $("explorerTestPage").onclick=()=>testUnchecked("page");
+$("explorerTestHere").onclick=()=>testUnchecked("page");
 $("explorerTestAll").onclick=()=>testUnchecked("all");
 $("explorerPage").onchange=()=>{selected=null;$("explorerCard").hidden=true;draw()};
 $("explorerSearch").oninput=()=>{selected=null;$("explorerCard").hidden=true;draw()};
