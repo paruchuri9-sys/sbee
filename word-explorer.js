@@ -98,21 +98,62 @@ function detail(w){
   d.append(node("h3","","🌍 Word origin"));
   d.append(node("p","muted","A verified root and origin note has not been added for this word yet. Check a trusted dictionary with a grown-up. No origin has been guessed."));
  }
- d.append(node("h3","","🧪 Spelling Lab: rules & tricky structures"));
+ const labTitle=node("div","lab-section-heading");
+ labTitle.append(node("span","lab-icon","🧪"),node("span","", "Spelling Lab"));
+ d.append(labTitle,node("p","lab-subtitle","Be a word detective: spot the letters, learn why, then try a mini challenge."));
  const patterns=window.BEE_PATTERN_LEARNING?.learn(w.word)||[];
- if(patterns.length){for(const p of patterns){
-   const card=node("div","explorer-learning");
-   card.append(node("strong","", "🧩 "+p.label),node("p","",p.rule),node("small","", "Compare: "+p.example));
-   const caution=node("p","explorer-caution","⚠️ Rule limit: "+p.limit);card.append(caution);d.append(card);
-  }}else if(data?.tip){
-   d.append(node("p","explorer-tip","💎 Word-specific strategy: "+data.tip));
-   d.append(node("p","muted","This is a spelling memory clue, not a universal rule."));
-  }else{
-   const letters=Array.from(w.word).filter(c=>/[a-z]/i.test(c));
-   const start=letters.slice(0,4).join(""),end=letters.slice(-4).join("");
-   d.append(node("p","explorer-tip","🔍 Detective challenge: Look carefully at the first letters (“"+start+"”) and the ending (“"+end+"”). Spell it aloud, cover it, then try again."));
-   d.append(node("p","muted","No specific spelling rule has been verified for this word. This is a memorization exercise, not a claimed root."));
+ if(patterns.length){
+  const strip=node("div","lab-spotlight");
+  strip.append(node("span","lab-step","STEP 1 · SPOT IT"));
+  const focus=patterns.find(p=>p.focus&&w.word.toLowerCase().includes(p.focus));
+  if(focus){
+   const source=w.word,at=source.toLowerCase().indexOf(focus.focus),show=node("div","lab-highlight-word");
+   show.append(document.createTextNode(source.slice(0,at)),node("mark","",source.slice(at,at+focus.focus.length)),document.createTextNode(source.slice(at+focus.focus.length)));
+   strip.append(show,node("small","","Highlighted letters are a spelling observation, not proof of a word's origin."));
+  }else strip.append(node("div","lab-highlight-word",w.word),node("small","","Find a doubled letter or a word boundary."));
+  d.append(strip);
+  const cards=node("div","lab-card-grid");
+  for(const p of patterns){
+   const card=node("article","lab-card lab-"+p.color);
+   const top=node("div","lab-card-top");
+   top.append(node("span","lab-card-icon",p.icon),node("strong","",p.label));
+   card.append(top,node("h4","",p.headline),node("p","lab-rule",p.rule));
+   const why=node("div","lab-why");why.append(node("b","","💡 Why it helps"),node("p","",p.why));card.append(why);
+   const examples=node("div","lab-examples");
+   examples.append(node("b","","🔎 Look for it in"),node("p","",p.example));
+   card.append(examples);
+   const challenge=p.challenge;
+   if(challenge){
+    const quiz=node("div","lab-quiz");
+    quiz.append(node("div","lab-step","STEP 2 · TRY IT"),node("p","lab-question",challenge.question));
+    const buttons=node("div","lab-quiz-choices"),feedback=node("p","lab-quiz-feedback");
+    feedback.setAttribute("role","status");
+    challenge.choices.forEach((choice,i)=>{
+     const btn=node("button","lab-choice",choice);btn.type="button";
+     btn.onclick=()=>{
+      Array.from(buttons.children).forEach(el=>{el.disabled=true;el.classList.remove("lab-correct","lab-wrong")});
+      btn.classList.add(i===challenge.answer?"lab-correct":"lab-wrong");
+      if(i!==challenge.answer)buttons.children[challenge.answer].classList.add("lab-correct");
+      feedback.textContent=(i===challenge.answer?"🌟 You cracked the clue! ":"🌱 Nice try. ")+challenge.explain;
+     };
+     buttons.append(btn);
+    });
+    quiz.append(buttons,feedback);card.append(quiz);
+   }
+   const caution=node("details","lab-caution");
+   caution.append(node("summary","","⚠️ When this clue may not work"),node("p","",p.limit));
+   card.append(caution);cards.append(card);
   }
+  d.append(cards);
+ }else if(data?.tip){
+  const card=node("div","lab-no-pattern");card.append(node("b","","💎 Your word's special memory trick"),node("p","",data.tip),node("small","","Not a general spelling rule. Practice this exact word."));d.append(card);
+ }else{
+  const letters=Array.from(w.word).filter(c=>/[a-z]/i.test(c));
+  const start=letters.slice(0,4).join(""),end=letters.slice(-4).join("");
+  const card=node("div","lab-no-pattern");
+  card.append(node("b","","🔎 Letter detective challenge"),node("p","","Look at the first letters “"+start+"” and the ending “"+end+"”. Close your eyes and picture them, then spell the whole word."),node("small","","A useful memory exercise, but not a verified root or spelling rule."));
+  d.append(card);
+ }
  const testBtn=node("button","secondary","🎯 Test your memory");
  const testBox=node("div","explorer-memory");testBox.hidden=true;
  const entry=node("input","");entry.type="text";entry.autocomplete="off";entry.spellcheck=false;entry.placeholder="Type the spelling from memory";entry.setAttribute("aria-label","Type the word from memory");
