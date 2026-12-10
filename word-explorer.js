@@ -3,6 +3,15 @@
 const $=id=>document.getElementById(id), guide=window.BEE_WORD_GUIDE||{};
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 let selected=null;
+const comfortableKey=w=>"n:"+Number(w.number);
+function isComfortable(w){return !!store.comfortable?.[comfortableKey(w)]}
+function setComfortable(w,value){
+ if(!store.comfortable||typeof store.comfortable!=="object")store.comfortable={};
+ if(value)store.comfortable[comfortableKey(w)]=true;
+ else delete store.comfortable[comfortableKey(w)];
+ save();draw();
+}
+
 let lookupVersion=0;
 const meaningCache=new Map();
 async function loadMeaning(word,holder,version){
@@ -49,6 +58,8 @@ function voice(word,rate){if(typeof speak==="function"){if(rate==null){speak(wor
 function detail(w){
  selected=w;const version=++lookupVersion;const name=$("explorerWord"),d=$("explorerDetail"),data=guide[norm(w.word)];
  name.textContent=w.word;d.replaceChildren();
+ $("explorerMastered").checked=isComfortable(w);
+
  const pageWords=sourceWords().filter(item=>Number(item.page)===Number(w.page));
  const pageIndex=pageWords.findIndex(item=>Number(item.number)===Number(w.number));
  $("explorerPosition").textContent=pageIndex>=0?"Page "+w.page+" • Word "+(pageIndex+1)+" of "+pageWords.length:"";
@@ -120,13 +131,30 @@ function draw(){
  const chosen=selector.value;
  const hits=query?list.filter(w=>norm(w.word).includes(query)||String(w.number||"")===query):groups.find(g=>g.id===chosen)?.words||[];
  $("explorerCount").textContent=(store.words.length?"Built-in study list":"Sample challenge words")+" • "+list.length+" total • "+hits.length+" shown";
+ const mastered=list.filter(isComfortable).length;
+ $("explorerMasteryCount").textContent="✅ "+mastered+" comfortable / "+list.length+" words";
+ const pageWords=groups.find(g=>g.id===chosen)?.words||[];
+ const duePage=pageWords.filter(w=>!isComfortable(w)).length;
+ const dueAll=list.filter(w=>!isComfortable(w)).length;
+ $("explorerTestPage").disabled=duePage===0;
+ $("explorerTestAll").disabled=dueAll===0;
+ $("explorerTestPage").textContent="🎤 Test unchecked on this page ("+duePage+")";
+ $("explorerTestAll").textContent="🎲 Test all unchecked ("+dueAll+")";
+
  $("explorerPage").disabled=!!query;
  $("explorerSearchHint").textContent=query?"Searching across all pages. Clear search to return to page view.":(groups.find(g=>g.id===chosen)?.label||"");
  const grid=$("explorerGrid");grid.replaceChildren();
- hits.slice(0,100).forEach(w=>{const b=node("button","explorer-word");b.type="button";
+ hits.slice(0,100).forEach(w=>{
+  const tile=node("div","explorer-word-tile"+(isComfortable(w)?" is-mastered":""));
+  const b=node("button","explorer-word");b.type="button";
   b.append(node("span","explorer-word-title",w.word),node("small","",w.page>0?(w.beeLevel?w.beeLevel+" · ":"")+"Page "+w.page+" · #"+w.number:(w.number?"#"+w.number:"")+" · 🔊 tap"));
   if(guide[norm(w.word)])b.append(node("span","explorer-badge","🧩 Root clues"));
-  b.onclick=()=>{detail(w);voice(w.word);$("explorerCard").scrollIntoView({behavior:"smooth",block:"nearest"})};grid.append(b);
+  b.onclick=()=>{detail(w);voice(w.word);$("explorerCard").scrollIntoView({behavior:"smooth",block:"nearest"})};
+  const label=node("label","explorer-word-check");
+  const check=node("input");check.type="checkbox";check.checked=isComfortable(w);
+  check.setAttribute("aria-label","I'm very comfortable with "+w.word);
+  check.onchange=()=>setComfortable(w,check.checked);
+  label.append(check);tile.append(b,label);grid.append(tile);
  });
  if(!hits.length)grid.append(node("p","muted","No matching words. Try another page or search."));
  if(query&&hits.length>100)grid.append(node("p","muted","Showing the first 100 search results. Refine the search."));
@@ -154,6 +182,16 @@ function moveOnPage(mode){
 $("explorerPrev").onclick=()=>moveOnPage("prev");
 $("explorerNext").onclick=()=>moveOnPage("next");
 $("explorerRandom").onclick=()=>moveOnPage("random");
+$("explorerMastered").onchange=e=>{if(selected)setComfortable(selected,e.target.checked)};
+function testUnchecked(scope){
+ const list=sourceWords(),page=Number($("explorerPage").value.replace("pdf:",""));
+ const eligible=list.filter(w=>(scope==="all"||Number(w.page)===page)&&!isComfortable(w));
+ if(!eligible.length){$("explorerTestNote").textContent="🌟 All words in this selection are checked! Uncheck a word to practice it again.";return}
+ $("explorerTestNote").textContent="Starting a "+Math.min(eligible.length,Number($("roundSize").value)||10)+"-word round from "+eligible.length+" unchecked words.";
+ if(typeof window.BeeStartUncheckedTest==="function")window.BeeStartUncheckedTest(eligible);
+}
+$("explorerTestPage").onclick=()=>testUnchecked("page");
+$("explorerTestAll").onclick=()=>testUnchecked("all");
 $("explorerPage").onchange=()=>{selected=null;$("explorerCard").hidden=true;draw()};
 $("explorerSearch").oninput=()=>{selected=null;$("explorerCard").hidden=true;draw()};
 $("explorerClose").onclick=()=>{$("explorerCard").hidden=true;selected=null;lookupVersion++};
