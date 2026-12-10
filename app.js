@@ -78,6 +78,7 @@ store.attempts=Array.isArray(store.attempts)?store.attempts:[];
 store.time=store.time&&typeof store.time==="object"?store.time:{};
 store.activeList=store.activeList==="six"?"six":"detailed";
 store.beeLevel=["one","two","three","all"].includes(store.beeLevel)?store.beeLevel:"three";
+store.comfortable=store.comfortable&&typeof store.comfortable==="object"&&!Array.isArray(store.comfortable)?store.comfortable:{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){alert("Unable to save. Export progress to protect your work.")}};
 const $=x=>document.getElementById(x);
 const today=()=>new Date().toLocaleDateString("en-CA");
@@ -241,6 +242,15 @@ function pool(){
  return choose([...(store.words.length?listed:demo),...extras]);
 }
 function newRound(){let p=pool();if(!p.length){alert("No words in this set yet. Import a list or choose Mixed garden.");return}round=p.slice().sort(()=>Math.random()-.5).slice(0,+$("roundSize").value);idx=0;session=true;active=0;touch();nextWord()}
+// Word Explorer quiz: selection is based ONLY on explicitly unchecked words.
+// Comfort selections are independent of quiz outcomes. Numbers identify the
+// same entry across the 24-page and six-page layouts.
+window.BeeStartUncheckedTest=function(words){
+ const eligible=(Array.isArray(words)?words:[]).filter(w=>w&&w.word&&!store.comfortable["n:"+w.number]);
+ if(!eligible.length)return false;
+ round=eligible.slice().sort(()=>Math.random()-.5).slice(0,Math.max(1,Number($("roundSize").value)||10));
+ idx=0;session=true;active=0;touch();go("practice");nextWord();return true;
+};
 function nextWord(){clueRequestSerial++;$("practiceClue").classList.add("hidden");$("answerPanel").classList.add("hidden");$("revealAnswer").disabled=false;$("check").disabled=false;$("letters").disabled=false;scored=false;current=round[idx]||null;$("feedback").classList.add("hidden");$("next").classList.add("hidden");$("letters").value="";$("counter").textContent="Word "+(current?idx+1:round.length)+" of "+round.length;if(!current){session=false;$("prompt").textContent="Amazing work! 🌟";$("promptInfo").textContent="Round complete. Start another round to grow stronger.";save();render();return}$("prompt").textContent="Listen carefully 🐝";$("promptInfo").textContent="Say the word, spell it letter by letter, then say the word again.";$("letters").focus();speak("Your word is "+current.word)}
 $("newRound").onclick=newRound;$("hear").onclick=()=>{if(!current){newRound();return} speak("Your word is "+current.word)};
 const PRACTICE_SENTENCES={
@@ -411,7 +421,7 @@ $("import").onchange=async e=>{const file=e.target.files[0];if(!file)return;cons
 function renderLibrary(){const words=store.words;const search=$("search").value.toLowerCase();$("wordCount").textContent="("+words.length+")";$("preview").textContent="";words.filter(x=>x.word.toLowerCase().includes(search)).slice(0,60).forEach(x=>{let d=document.createElement("div");d.className="row";const name=document.createElement("b");name.textContent=x.word;const detail=document.createElement("span");detail.textContent=x.definition||"Definition not provided";detail.className="muted";d.append(name,detail);$("preview").append(d)});if(!words.length)$("preview").textContent="No personal words imported."}
 $("search").oninput=renderLibrary;
 $("export").onclick=()=>{save();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:"application/json"}));a.download="beebloom-private-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$("restore").onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.words)||!Array.isArray(obj.attempts)||typeof obj.time!=="object")throw Error("Invalid backup");if(!confirm("Replace current local progress with this backup?"))return;store=obj;save();render();renderLibrary()}catch{alert("Invalid backup file.")}};
+$("restore").onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.words)||!Array.isArray(obj.attempts)||typeof obj.time!=="object")throw Error("Invalid backup");if(!confirm("Replace current local progress with this backup?"))return;store=obj;store.comfortable=store.comfortable&&typeof store.comfortable==="object"&&!Array.isArray(store.comfortable)?store.comfortable:{};save();render();renderLibrary();window.BeeExplorer?.refresh()}catch{alert("Invalid backup file.")}};
 render();renderLibrary();
 
 const bootStatus=document.getElementById("bootStatus");if(bootStatus){bootStatus.textContent="✓ Coach ready";bootStatus.style.color="#327a65"}
