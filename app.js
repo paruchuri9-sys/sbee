@@ -414,7 +414,7 @@ r.onend=()=>$("mic").classList.remove("listening");
 try{r.start()}catch{$("voiceNote").textContent="Could not start microphone. Try Chrome or Edge."}
 };
 // Pattern Garden: short, navigable learning cards, not a wall of rules.
-const patternMatches=["ph","bio","tion","ch","double","hyphen","un","ible",null,null,null,null];
+const patternMatches=["ph",null,"tion",null,null,null,"un",null,null,null,null,null];
 const grid=$("patternsGrid");grid.replaceChildren();
 const lesson=$("lesson");
 const make=(tag,text,cls="")=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
