@@ -413,8 +413,51 @@ r.onerror=()=>{$("mic").classList.remove("listening");$("voiceNote").textContent
 r.onend=()=>$("mic").classList.remove("listening");
 try{r.start()}catch{$("voiceNote").textContent="Could not start microphone. Try Chrome or Edge."}
 };
-$("patternsGrid").innerHTML=patterns.map((p,i)=>'<button class="pattern" data-lesson="'+i+'"><span>'+p[0]+'</span><b>'+p[1]+'</b><small>'+p[2]+'</small></button>').join("");
-document.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{const p=patterns[+b.dataset.lesson];$("lesson").innerHTML="<h2>"+p[0]+" "+p[1]+"</h2><p><b>Clue:</b> "+p[3]+"</p><p><b>Examples:</b> "+p[4]+"</p><p><b>Be careful:</b> "+p[5]+"</p><button class='primary' id='lessonSpeak'>🔊 Hear explanation</button>";$("lessonSpeak").onclick=()=>speak(p[3]+" Examples: "+p[4]+". "+p[5])});
+// Pattern Garden: short, navigable learning cards, not a wall of rules.
+const patternMatches=["ph","bio","tion","ch","double","hyphen","un","ible",null,null,null,null];
+const grid=$("patternsGrid");grid.replaceChildren();
+const lesson=$("lesson");
+const make=(tag,text,cls="")=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
+patterns.forEach((p,i)=>{
+ const btn=make("button","","pattern");btn.type="button";
+ btn.append(make("span",p[0]),make("b",p[1]),make("small",p[2]),make("small","Tap to unlock the clue 🌱"));
+ btn.onclick=()=>{
+  grid.querySelectorAll(".pattern").forEach(b=>b.classList.remove("is-selected"));
+  btn.classList.add("is-selected");
+  lesson.replaceChildren();
+  const tag=make("div","🌱 PATTERN QUEST "+(i+1)+" OF "+patterns.length,"tag");
+  lesson.append(tag,make("h2",p[0]+" "+p[1]));
+  const know=make("div","","garden-lesson-section");
+  know.append(make("b","🔍 STEP 1: Notice the pattern"),make("p",p[3]));
+  const examples=make("div","","garden-lesson-section");
+  examples.append(make("b","🧠 STEP 2: Study examples"),make("p",p[4],"garden-lesson-examples"));
+  const limits=make("details","","garden-lesson-limits");
+  limits.append(make("summary","⚠️ Where this clue has limits"),make("p",p[5]));
+  lesson.append(know,examples,limits);
+  const options=window.BEE_PATTERN_LEARNING?.RULES||[];
+  const id=patternMatches[i],rule=options.find(x=>x.id===id);
+  if(rule?.challenge){
+   const wrap=make("div","","garden-lesson-section"),question=make("p",rule.challenge.question,"lab-question"),buttons=make("div","","lab-quiz-choices"),feedback=make("p","","lab-quiz-feedback");
+   feedback.setAttribute("role","status");
+   wrap.append(make("b","🎯 STEP 3: Quick check"),question);
+   rule.challenge.choices.forEach((choice,j)=>{
+    const b=make("button",choice,"lab-choice");b.type="button";
+    b.onclick=()=>{
+     Array.from(buttons.children).forEach(el=>{el.disabled=true;el.classList.remove("lab-correct","lab-wrong")});
+     b.classList.add(j===rule.challenge.answer?"lab-correct":"lab-wrong");
+     if(j!==rule.challenge.answer)buttons.children[rule.challenge.answer].classList.add("lab-correct");
+     feedback.textContent=(j===rule.challenge.answer?"🌟 Great work! ":"🌱 Let's learn from that. ")+rule.challenge.explain;
+    };
+    buttons.append(b);
+   });wrap.append(buttons,feedback);lesson.append(wrap);
+  }
+  const audio=make("button","🔊 Hear the clue","primary");audio.type="button";
+  audio.onclick=()=>speak(p[3]+". Examples: "+p[4]+". "+p[5]);
+  lesson.append(audio);
+  lesson.scrollIntoView({behavior:"smooth",block:"nearest"});
+ };
+ grid.append(btn);
+});
 function render(){const a=store.attempts,judged=a.filter(x=>!x.skipped&&!x.revealed),correct=judged.filter(x=>x.correct).length;const secs=Object.values(store.time).reduce((p,c)=>p+(Number(c)||0),0);$("homeWords").textContent=store.words.length?hardImported().length:demo.length;$("homeMinutes").textContent=Math.floor((store.time[today()]||0)/60)+" min";$("homeAccuracy").textContent=judged.length?Math.round(100*correct/judged.length)+"%":"0%";$("activeTotal").textContent=Math.floor(secs/60)+" min";$("attemptTotal").textContent=judged.length;const un=judged.filter(x=>x.source==="unseen");$("unseenRate").textContent=un.length?Math.round(100*un.filter(x=>x.correct).length/un.length)+"%":"0%";const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {key:d.toLocaleDateString("en-CA"),label:d.toLocaleDateString("en-US",{weekday:"short"})}});const max=Math.max(1,...days.map(x=>store.time[x.key]||0));$("bars").innerHTML=days.map(x=>'<div class="bar-wrap"><div class="bar" style="height:'+Math.max(3,120*(store.time[x.key]||0)/max)+'px"></div>'+x.label+'<br>'+Math.floor((store.time[x.key]||0)/60)+'m</div>').join("");$("history").textContent="";a.slice(-15).reverse().forEach(x=>{let d=document.createElement("div");d.className="row";const left=document.createElement("span");left.textContent=x.word+" · "+(x.source||"listed");const right=document.createElement("b");right.textContent=x.revealed?"Revealed":x.skipped?"Skipped":x.correct?"✓ Correct":"✕ Missed";d.append(left,right);$("history").append(d)});if(!a.length)$("history").textContent="No attempts yet. Let's practice!"}
 function csvRows(text){let out=[],row=[],field="",quote=false;for(let i=0;i<text.length;i++){let ch=text[i];if(ch==='"'){if(quote&&text[i+1]==='"'){field+='"';i++}else quote=!quote}else if(ch===","&&!quote){row.push(field);field=""}else if((ch==="\n"||ch==="\r")&&!quote){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(x=>x.trim()))out.push(row);row=[];field=""}else field+=ch}row.push(field);if(row.some(x=>x.trim()))out.push(row);return out}
 $("import").onchange=async e=>{const file=e.target.files[0];if(!file)return;const text=await file.text();let words;if(file.name.toLowerCase().endsWith(".json")){try{const parsed=JSON.parse(text);if(parsed.format!=="beebloom-v1-private-word-list"||!Array.isArray(parsed.words))throw Error("Unsupported private list format");const ids=new Set();words=parsed.words.map(w=>({word:String(w.word||""),number:Number(w.number),page:Number(w.page),definition:String(w.definition||""),sentence:String(w.sentence||""),partOfSpeech:String(w.partOfSpeech||""),alternates:Array.isArray(w.alternates)?w.alternates.filter(x=>typeof x==="string"):[],source:"listed"}));for(const w of words){if(!Number.isInteger(w.number)||!Number.isInteger(w.page)||w.page<1||w.page>100||ids.has(w.number)||!w.word.trim())throw Error("Invalid word number, page or duplicate");ids.add(w.number)}if(words.length!==450||ids.size!==450)throw Error("Expected 450 entries. Found "+words.length)}catch(err){$("importNote").textContent="Private list import failed: "+err.message;return}}else if(file.name.toLowerCase().endsWith(".csv")){let rows=csvRows(text),headers=rows[0].map(x=>x.trim().toLowerCase());const hasHeader=headers.includes("word");const ix=hasHeader?headers.indexOf("word"):0,di=hasHeader?headers.indexOf("definition"):1,si=hasHeader?headers.indexOf("sentence"):2,ni=hasHeader?headers.indexOf("number"):-1;words=rows.slice(hasHeader?1:0).map(r=>({word:(r[ix]||"").trim(),definition:di>=0?(r[di]||"").trim():"",sentence:si>=0?(r[si]||"").trim():"",number:ni>=0?Number(r[ni]):undefined}))}else{words=text.split(/\r?\n/).map(x=>({word:x.trim(),definition:"",sentence:""}))}words=words.filter(x=>x.word&&/^[\p{L}\p{M}\s'-]+$/u.test(x.word));if(!words.length){$("importNote").textContent="No valid words found. Check the file format.";return}store.words=words.map(x=>({...x,source:"listed"}));save();window.BeeExplorer?.refresh();$("importNote").textContent=words.length+" words loaded privately; "+hardImported().length+" selected for harder-only practice.";renderLibrary();render()};
