@@ -76,8 +76,17 @@ function detail(w){
  d.append(location);
  if(w.originalSpelling)d.append(node("p","explorer-tip","The scanned six-page edition prints “"+w.word+"”; the detailed edition prints “"+w.originalSpelling+"”. Check the official competition dictionary."));
  if(w.partOfSpeech)d.append(node("p","explorer-meta","Part of speech: "+w.partOfSpeech));
- const meaning=node("p","explorer-def",w.definition?"💡 "+w.definition:data?.meaning?"💡 "+data.meaning:"💡 Looking up a definition…");d.append(meaning);
- if(!w.definition&&!data?.meaning)loadMeaning(w.word,meaning,version);
+ const kidMeaning=window.BEE_KID_DEFINITIONS?.[Number(w.number)]||"";
+ const kidCaution=window.BEE_KID_DEFINITION_NOTES?.[Number(w.number)]||"";
+ if(kidMeaning){
+  const kid=node("div","explorer-kid-meaning");
+  kid.append(node("strong","","🌟 Easy meaning"),node("p","",kidMeaning));
+  if(kidCaution)kid.append(node("small","", "📚 Meaning note: "+kidCaution));
+  d.append(kid);
+ }
+ const meaning=node("p","explorer-def",w.definition?"📖 Study-list definition: "+w.definition:data?.meaning?"💡 "+data.meaning:kidMeaning?"":"💡 Looking up a dictionary definition…");
+ if(!kidMeaning||w.definition||data?.meaning)d.append(meaning);
+ if(!w.definition&&!data?.meaning&&!kidMeaning)loadMeaning(w.word,meaning,version);
  const dictionary=node("a","explorer-source","📖 Check Merriam-Webster");dictionary.href="https://www.merriam-webster.com/dictionary/"+encodeURIComponent(w.word);dictionary.target="_blank";dictionary.rel="noopener noreferrer";d.append(dictionary);
  if(w.sentence)d.append(node("p","explorer-meta","Example: "+w.sentence));
  if(data){
