@@ -89,7 +89,7 @@ function detail(w){
  if(!kidMeaning||w.definition||data?.meaning)d.append(meaning);
  if(!w.definition&&!data?.meaning&&!kidMeaning)loadMeaning(w.word,meaning,version);
  const dictionary=node("a","explorer-source","📖 Check Merriam-Webster");dictionary.href="https://www.merriam-webster.com/dictionary/"+encodeURIComponent(w.word);dictionary.target="_blank";dictionary.rel="noopener noreferrer";d.append(dictionary);
- if(w.sentence||advanced?.sentence)d.append(node("p","explorer-meta","📝 Example sentence: "+(w.sentence||advanced.sentence)+(advanced?.sentence&&!w.sentence?" (BeeBloom practice sentence)":"")));
+ if(w.sentence||advanced?.sentence||window.BEE_ADVANCED_EXAMPLES?.[Number(w.number)])d.append(node("p","explorer-meta","📝 Example sentence: "+(w.sentence||advanced?.sentence||window.BEE_ADVANCED_EXAMPLES?.[Number(w.number)])+(!w.sentence?" (BeeBloom practice sentence)":"")));
  if(data){
   d.append(node("h3","","🧩 Break the code"));
   const chunks=node("div","explorer-chunks");
