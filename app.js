@@ -318,7 +318,7 @@ function meaningSentence(word,definition){
 }
 async function completeClues(word){
  const key=word.word.toLowerCase();
- let definition=word.definition||window.BEE_WORD_GUIDE?.[key]?.meaning||"";
+ let definition=window.BEE_KID_DEFINITIONS?.[Number(word.number)]||word.definition||window.BEE_WORD_GUIDE?.[key]?.meaning||"";
  let sentence=word.sentence||PRACTICE_SENTENCES[key]||"";
  let source=definition||sentence?"Stored study note":"";
  let lookupFailed=false;
