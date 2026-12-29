@@ -320,7 +320,7 @@ async function completeClues(word){
  const key=word.word.toLowerCase();
  let definition=window.BEE_KID_DEFINITIONS?.[Number(word.number)]||word.definition||window.BEE_WORD_GUIDE?.[key]?.meaning||"";
  let sentence=word.sentence||PRACTICE_SENTENCES[key]||"";
- let source=definition||sentence?"Stored study note":"";
+ let source=window.BEE_KID_DEFINITIONS?.[Number(word.number)]?"BeeBloom simplified explanation":definition||sentence?"Stored study note":"";
  let lookupFailed=false;
  if(!definition||!sentence){
   try{
