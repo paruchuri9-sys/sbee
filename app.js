@@ -318,9 +318,9 @@ function meaningSentence(word,definition){
 }
 async function completeClues(word){
  const key=word.word.toLowerCase();
- let definition=window.BEE_KID_DEFINITIONS?.[Number(word.number)]||word.definition||window.BEE_WORD_GUIDE?.[key]?.meaning||"";
- let sentence=word.sentence||PRACTICE_SENTENCES[key]||"";
- let source=window.BEE_KID_DEFINITIONS?.[Number(word.number)]?"BeeBloom simplified explanation":definition||sentence?"Stored study note":"";
+ let definition=window.BEE_ADVANCED_DEFINITIONS?.[Number(word.number)]?.definition||window.BEE_KID_DEFINITIONS?.[Number(word.number)]||word.definition||window.BEE_WORD_GUIDE?.[key]?.meaning||"";
+ let sentence=word.sentence||window.BEE_ADVANCED_DEFINITIONS?.[Number(word.number)]?.sentence||PRACTICE_SENTENCES[key]||"";
+ let source=window.BEE_ADVANCED_DEFINITIONS?.[Number(word.number)]?"BeeBloom reviewed study explanation":window.BEE_KID_DEFINITIONS?.[Number(word.number)]?"BeeBloom simplified explanation":definition||sentence?"Stored study note":"";
  let lookupFailed=false;
  if(!definition||!sentence){
   try{
