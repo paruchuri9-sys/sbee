@@ -76,7 +76,7 @@ function detail(w){
  d.append(location);
  if(w.originalSpelling)d.append(node("p","explorer-tip","The scanned six-page edition prints “"+w.word+"”; the detailed edition prints “"+w.originalSpelling+"”. Check the official competition dictionary."));
  if(w.partOfSpeech)d.append(node("p","explorer-meta","Part of speech: "+w.partOfSpeech));
- const advanced=window.BEE_ADVANCED_DEFINITIONS?.[Number(w.number)];
+ const advanced=window.BEE_ADVANCED_DEFINITIONS?.[Number(w.number)]||window.BEE_MIDDLE_HARD_DEFINITIONS?.[Number(w.number)];
  const kidMeaning=advanced?.definition||window.BEE_KID_DEFINITIONS?.[Number(w.number)]||"";
  const kidCaution=window.BEE_ADVANCED_NOTES?.[Number(w.number)]||window.BEE_KID_DEFINITION_NOTES?.[Number(w.number)]||"";
  if(kidMeaning){
